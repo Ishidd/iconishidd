@@ -1,0 +1,25 @@
+name: Ask for an icon
+description: An icon that is missing in iconishidd
+title: "Icon: "
+labels: [icon request]
+body:
+  - type: input
+    id: icon
+    attributes:
+      label: Which icon?
+      description: One name for one icon. Look through the open requests first, and vote with a thumbs up if it is there.
+      placeholder: Anchor
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: Where would you use it?
+      description: One sentence is enough. It helps to choose the right motion.
+      placeholder: On the button that keeps a chat at the top of a list.
+  - type: checkboxes
+    id: states
+    attributes:
+      label: States
+      options:
+        - label: It needs two states, for example on and off.

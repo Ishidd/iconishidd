@@ -1,0 +1,2282 @@
+{
+  "bell": [
+    {
+      "id": "r001",
+      "license": "CC0-1.0",
+      "start": 0.404,
+      "length": 1.1,
+      "pitch": 0.55
+    },
+    {
+      "id": "r002",
+      "license": "CC0-1.0",
+      "start": 0.054,
+      "length": 1.1,
+      "pitch": 0.65
+    },
+    {
+      "id": "r003",
+      "license": "CC0-1.0",
+      "start": 0.264,
+      "length": 1.1,
+      "pitch": 0.5
+    }
+  ],
+  "lock": [
+    {
+      "id": "r004",
+      "license": "CC0-1.0",
+      "start": 0.205,
+      "length": 0.28
+    },
+    {
+      "id": "r005",
+      "license": "CC0-1.0",
+      "start": 0.042,
+      "length": 0.2
+    },
+    {
+      "id": "r006",
+      "license": "CC0-1.0",
+      "start": 4.966,
+      "length": 0.3
+    }
+  ],
+  "scissors": [
+    {
+      "id": "r007",
+      "license": "CC0-1.0",
+      "start": 6.708,
+      "length": 0.26,
+      "pitch": 0.8
+    },
+    {
+      "id": "r008",
+      "license": "CC0-1.0",
+      "start": 1.396,
+      "length": 0.22,
+      "pitch": 0.85
+    },
+    {
+      "id": "r009",
+      "license": "CC0-1.0",
+      "start": 1.996,
+      "length": 0.26,
+      "pitch": 0.85
+    }
+  ],
+  "trash": [
+    {
+      "id": "r010",
+      "license": "CC0-1.0",
+      "start": 3.396,
+      "length": 0.45
+    },
+    {
+      "id": "r011",
+      "license": "CC0-1.0",
+      "start": 0.036,
+      "length": 0.7
+    },
+    {
+      "id": "r012",
+      "license": "CC0-1.0",
+      "start": 2.726,
+      "length": 0.45
+    }
+  ],
+  "camera": [
+    {
+      "id": "r013",
+      "license": "CC0-1.0",
+      "start": 0.072,
+      "length": 0.23
+    },
+    {
+      "id": "r014",
+      "license": "CC0-1.0",
+      "start": 3.38,
+      "length": 0.28
+    },
+    {
+      "id": "r015",
+      "license": "CC0-1.0",
+      "start": 0.605,
+      "length": 0.28
+    }
+  ],
+  "download": [
+    {
+      "id": "r016",
+      "license": "CC0-1.0",
+      "start": 1.938,
+      "length": 0.35
+    },
+    {
+      "id": "r017",
+      "license": "CC0-1.0",
+      "start": 5.152,
+      "length": 0.35
+    },
+    {
+      "id": "r018",
+      "license": "CC0-1.0",
+      "start": 0.028,
+      "length": 0.35
+    }
+  ],
+  "gear": [
+    {
+      "id": "r019",
+      "license": "CC0-1.0",
+      "start": 0.99,
+      "length": 0.2
+    },
+    {
+      "id": "r020",
+      "license": "CC0-1.0",
+      "start": 0.556,
+      "length": 0.25
+    },
+    {
+      "id": "r021",
+      "license": "CC0-1.0",
+      "start": 0.028,
+      "length": 0.38
+    }
+  ],
+  "heart": [
+    {
+      "id": "r022",
+      "license": "CC0-1.0",
+      "start": 5.082,
+      "length": 0.6
+    },
+    {
+      "id": "r023",
+      "license": "CC0-1.0",
+      "start": 0.336,
+      "length": 0.6
+    },
+    {
+      "id": "r024",
+      "license": "CC0-1.0",
+      "start": 0.914,
+      "length": 0.6
+    }
+  ],
+  "drop": [
+    {
+      "id": "r025",
+      "license": "CC0-1.0",
+      "start": 0.002,
+      "length": 0.37,
+      "pitch": 0.5
+    },
+    {
+      "id": "r026",
+      "license": "CC0-1.0",
+      "start": 1.718,
+      "length": 0.055,
+      "pitch": 0.4
+    },
+    {
+      "id": "r027",
+      "license": "CC0-1.0",
+      "start": 0.022,
+      "length": 0.42
+    }
+  ],
+  "fire": [
+    {
+      "id": "r028",
+      "license": "CC0-1.0",
+      "start": 3.4,
+      "length": 0.6
+    },
+    {
+      "id": "r029",
+      "license": "CC0-1.0",
+      "start": 0.12,
+      "length": 0.45
+    },
+    {
+      "id": "r030",
+      "license": "CC0-1.0",
+      "start": 2.208,
+      "length": 0.65
+    }
+  ],
+  "check": [
+    {
+      "id": "r031",
+      "license": "CC0-1.0",
+      "start": 0.004,
+      "length": 0.3
+    },
+    {
+      "id": "r032",
+      "license": "CC0-1.0",
+      "start": 2.39,
+      "length": 0.26
+    },
+    {
+      "id": "r033",
+      "license": "CC0-1.0",
+      "start": 0.5,
+      "length": 0.3
+    }
+  ],
+  "wifi": [
+    {
+      "id": "r034",
+      "license": "CC0-1.0",
+      "start": 0.086,
+      "length": 0.3
+    },
+    {
+      "id": "r035",
+      "license": "CC0-1.0",
+      "start": 0.9,
+      "length": 0.4
+    },
+    {
+      "id": "r036",
+      "license": "CC0-1.0",
+      "start": 10.282,
+      "length": 0.4
+    }
+  ],
+  "key": [
+    {
+      "id": "r037",
+      "license": "CC0-1.0",
+      "start": 0.763,
+      "length": 0.089
+    }
+  ],
+  "toggle": [
+    {
+      "id": "r038",
+      "license": "CC0-1.0",
+      "start": 4.105,
+      "length": 0.078
+    }
+  ],
+  "gift": [
+    {
+      "id": "r039",
+      "license": "CC0-1.0",
+      "start": 0.232,
+      "length": 0.126
+    }
+  ],
+  "pin": [
+    {
+      "id": "r040",
+      "license": "CC0-1.0",
+      "start": 0.104,
+      "length": 0.086
+    }
+  ],
+  "home": [
+    {
+      "id": "r041",
+      "license": "CC0-1.0",
+      "start": 4.889,
+      "length": 0.195
+    }
+  ],
+  "letter": [
+    {
+      "id": "r042",
+      "license": "CC0-1.0",
+      "start": 18.594,
+      "length": 0.177,
+      "pitch": 0.52
+    }
+  ],
+  "clapper": [
+    {
+      "id": "r043",
+      "license": "CC0-1.0",
+      "start": 0.052,
+      "length": 0.166
+    }
+  ],
+  "disk": [
+    {
+      "id": "r044",
+      "license": "CC0-1.0",
+      "start": 3.693,
+      "length": 0.112
+    }
+  ],
+  "crop": [
+    {
+      "id": "r045",
+      "license": "CC0-1.0",
+      "start": 0.344,
+      "length": 0.129
+    }
+  ],
+  "unlink": [
+    {
+      "id": "r046",
+      "license": "CC0-1.0",
+      "start": 7.504,
+      "length": 0.11,
+      "pitch": 0.6
+    }
+  ],
+  "clock": [
+    {
+      "id": "r047",
+      "license": "CC0-1.0",
+      "start": 2.159,
+      "length": 0.127
+    }
+  ],
+  "refresh": [
+    {
+      "id": "r048",
+      "license": "CC0-1.0",
+      "start": 6.897,
+      "length": 0.052,
+      "pitch": 0.55
+    }
+  ],
+  "alarm": [
+    {
+      "id": "r049",
+      "license": "CC0-1.0",
+      "start": 0.244,
+      "length": 0.15
+    }
+  ],
+  "trophy": [
+    {
+      "id": "r050",
+      "license": "CC0-1.0",
+      "start": 1.153,
+      "length": 0.28
+    }
+  ],
+  "search": [
+    {
+      "id": "r051",
+      "license": "CC0-1.0",
+      "start": 0.252,
+      "length": 0.139
+    }
+  ],
+  "like": [
+    {
+      "id": "r052",
+      "license": "CC0-1.0",
+      "start": 0.025,
+      "length": 0.086,
+      "pitch": 0.65
+    }
+  ],
+  "bookmark": [
+    {
+      "id": "r053",
+      "license": "CC0-1.0",
+      "start": 1.498,
+      "length": 0.08
+    }
+  ],
+  "chat": [
+    {
+      "id": "r054",
+      "license": "CC0-1.0",
+      "start": 5.396,
+      "length": 0.074
+    }
+  ],
+  "balloon": [
+    {
+      "id": "r055",
+      "license": "CC0-1.0",
+      "start": 0.001,
+      "length": 0.145
+    }
+  ],
+  "bolt": [
+    {
+      "id": "r056",
+      "license": "CC0-1.0",
+      "start": 0.006,
+      "length": 0.2
+    }
+  ],
+  "rocket": [
+    {
+      "id": "r028",
+      "license": "CC0-1.0",
+      "start": 1.346,
+      "length": 0.21
+    }
+  ],
+  "pen": [
+    {
+      "id": "r032",
+      "license": "CC0-1.0",
+      "start": 0.133,
+      "length": 0.081
+    }
+  ],
+  "document": [
+    {
+      "id": "r042",
+      "license": "CC0-1.0",
+      "start": 18.594,
+      "length": 0.177,
+      "pitch": 0.52
+    }
+  ],
+  "volume": [
+    {
+      "id": "r057",
+      "license": "CC0-1.0",
+      "start": 0.006,
+      "length": 0.094
+    }
+  ],
+  "chart": [
+    {
+      "id": "r058",
+      "license": "CC0-1.0",
+      "start": 5.94,
+      "length": 0.053
+    }
+  ],
+  "down": [
+    {
+      "id": "r059",
+      "license": "CC0-1.0",
+      "start": 0.02,
+      "length": 0.17
+    }
+  ],
+  "help": [
+    {
+      "id": "r060",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.12
+    }
+  ],
+  "plus": [
+    {
+      "id": "r061",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.06
+    }
+  ],
+  "menu": [
+    {
+      "id": "r062",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.12
+    }
+  ],
+  "close": [
+    {
+      "id": "r063",
+      "license": "CC0-1.0",
+      "start": 0.012,
+      "length": 0.12
+    }
+  ],
+  "users": [
+    {
+      "id": "r064",
+      "license": "CC0-1.0",
+      "start": 1.36,
+      "length": 0.1
+    }
+  ],
+  "phone": [
+    {
+      "id": "r065",
+      "license": "CC0-1.0",
+      "start": 3.08,
+      "length": 0.5
+    }
+  ],
+  "user": [
+    {
+      "id": "r066",
+      "license": "CC0-1.0",
+      "start": 0.55,
+      "length": 0.16
+    }
+  ],
+  "upload": [
+    {
+      "id": "r067",
+      "license": "CC0-1.0",
+      "start": 0.14,
+      "length": 0.17
+    }
+  ],
+  "alert": [
+    {
+      "id": "r068",
+      "license": "CC0-1.0",
+      "start": 4.636,
+      "length": 0.12
+    }
+  ],
+  "warning": [
+    {
+      "id": "r069",
+      "license": "CC0-1.0",
+      "start": 1.592,
+      "length": 0.2
+    }
+  ],
+  "play": [
+    {
+      "id": "r070",
+      "license": "CC0-1.0",
+      "start": 0.537,
+      "length": 0.1
+    }
+  ],
+  "info": [
+    {
+      "id": "r071",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.2
+    }
+  ],
+  "star": [
+    {
+      "id": "r072",
+      "license": "CC0-1.0",
+      "start": 15.915,
+      "length": 0.32,
+      "pitch": 0.3
+    }
+  ],
+  "tag": [
+    {
+      "id": "r073",
+      "license": "CC0-1.0",
+      "start": 17.327,
+      "length": 0.1
+    }
+  ],
+  "right": [
+    {
+      "id": "r074",
+      "license": "CC0-1.0",
+      "start": 0.8,
+      "length": 0.12
+    }
+  ],
+  "minus": [
+    {
+      "id": "r075",
+      "license": "CC0-1.0",
+      "start": 0.052,
+      "length": 0.3
+    }
+  ],
+  "eye": [
+    {
+      "id": "r076",
+      "license": "CC0-1.0",
+      "start": 0.227,
+      "length": 0.1
+    }
+  ],
+  "dollar": [
+    {
+      "id": "r077",
+      "license": "CC0-1.0",
+      "start": 0.516,
+      "length": 0.2,
+      "pitch": 0.75
+    }
+  ],
+  "logout": [
+    {
+      "id": "r078",
+      "license": "CC0-1.0",
+      "start": 1.2,
+      "length": 0.2
+    }
+  ],
+  "cart": [
+    {
+      "id": "r079",
+      "license": "CC0-1.0",
+      "start": 0.384,
+      "length": 0.18
+    }
+  ],
+  "card": [
+    {
+      "id": "r080",
+      "license": "CC0-1.0",
+      "start": 0.226,
+      "length": 0.26,
+      "pitch": 0.8
+    }
+  ],
+  "calendar": [
+    {
+      "id": "r081",
+      "license": "CC0-1.0",
+      "start": 0.2,
+      "length": 0.06
+    }
+  ],
+  "image": [
+    {
+      "id": "r082",
+      "license": "CC0-1.0",
+      "start": 1.045,
+      "length": 0.16
+    }
+  ],
+  "book": [
+    {
+      "id": "r042",
+      "license": "CC0-1.0",
+      "start": 18.594,
+      "length": 0.177,
+      "pitch": 0.52
+    }
+  ],
+  "laptop": [
+    {
+      "id": "r083",
+      "license": "CC0-1.0",
+      "start": 0.355,
+      "length": 0.2
+    }
+  ],
+  "code": [
+    {
+      "id": "r038",
+      "license": "CC0-1.0",
+      "start": 4.105,
+      "length": 0.078
+    }
+  ],
+  "brain": [
+    {
+      "id": "r034",
+      "license": "CC0-1.0",
+      "start": 0.086,
+      "length": 0.3
+    }
+  ],
+  "bot": [
+    {
+      "id": "r071",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.2
+    }
+  ],
+  "target": [
+    {
+      "id": "r013",
+      "license": "CC0-1.0",
+      "start": 0.072,
+      "length": 0.23
+    }
+  ],
+  "dumbbell": [
+    {
+      "id": "r039",
+      "license": "CC0-1.0",
+      "start": 0.232,
+      "length": 0.126
+    }
+  ],
+  "medal": [
+    {
+      "id": "r084",
+      "license": "CC0-1.0",
+      "start": 0.006,
+      "length": 0.6
+    }
+  ],
+  "bulb": [
+    {
+      "id": "r038",
+      "license": "CC0-1.0",
+      "start": 4.105,
+      "length": 0.078
+    }
+  ],
+  "sparkles": [
+    {
+      "id": "r085",
+      "license": "CC0-1.0",
+      "start": 0.175,
+      "length": 0.6
+    }
+  ],
+  "sun": [
+    {
+      "id": "r058",
+      "license": "CC0-1.0",
+      "start": 5.94,
+      "length": 0.053
+    }
+  ],
+  "moon": [
+    {
+      "id": "r053",
+      "license": "CC0-1.0",
+      "start": 1.498,
+      "length": 0.08
+    }
+  ],
+  "headphones": [
+    {
+      "id": "r052",
+      "license": "CC0-1.0",
+      "start": 0.025,
+      "length": 0.086,
+      "pitch": 0.65
+    }
+  ],
+  "database": [
+    {
+      "id": "r041",
+      "license": "CC0-1.0",
+      "start": 4.889,
+      "length": 0.195
+    }
+  ],
+  "toggleState": [
+    {
+      "id": "r038",
+      "license": "CC0-1.0",
+      "start": 4.105,
+      "length": 0.078
+    }
+  ],
+  "lockState": [
+    {
+      "id": "r004",
+      "license": "CC0-1.0",
+      "start": 0.205,
+      "length": 0.28
+    }
+  ],
+  "eyeState": [
+    {
+      "id": "r076",
+      "license": "CC0-1.0",
+      "start": 0.227,
+      "length": 0.1
+    }
+  ],
+  "volumeState": [
+    {
+      "id": "r057",
+      "license": "CC0-1.0",
+      "start": 0.006,
+      "length": 0.094
+    }
+  ],
+  "playState": [
+    {
+      "id": "r070",
+      "license": "CC0-1.0",
+      "start": 0.537,
+      "length": 0.1
+    }
+  ],
+  "bellState": [
+    {
+      "id": "r001",
+      "license": "CC0-1.0",
+      "start": 0.404,
+      "length": 1.1,
+      "pitch": 0.55
+    }
+  ],
+  "micState": [
+    {
+      "id": "r070",
+      "license": "CC0-1.0",
+      "start": 0.537,
+      "length": 0.1
+    }
+  ],
+  "heartState": [
+    {
+      "id": "r022",
+      "license": "CC0-1.0",
+      "start": 5.082,
+      "length": 0.6
+    }
+  ],
+  "bookmarkState": [
+    {
+      "id": "r053",
+      "license": "CC0-1.0",
+      "start": 1.498,
+      "length": 0.08
+    }
+  ],
+  "checkState": [
+    {
+      "id": "r031",
+      "license": "CC0-1.0",
+      "start": 0.004,
+      "length": 0.3
+    }
+  ],
+  "themeState": [
+    {
+      "id": "r058",
+      "license": "CC0-1.0",
+      "start": 5.94,
+      "length": 0.053
+    }
+  ],
+  "menuState": [
+    {
+      "id": "r062",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.12
+    }
+  ],
+  "left": [
+    {
+      "id": "r086",
+      "license": "CC0-1.0",
+      "start": 1.212,
+      "length": 0.066
+    }
+  ],
+  "next": [
+    {
+      "id": "r087",
+      "license": "CC0-1.0",
+      "start": 14.804,
+      "length": 0.06
+    }
+  ],
+  "prev": [
+    {
+      "id": "r088",
+      "license": "CC0-1.0",
+      "start": 0.19,
+      "length": 0.24
+    }
+  ],
+  "up": [
+    {
+      "id": "r089",
+      "license": "CC0-1.0",
+      "start": 1.486,
+      "length": 0.176
+    }
+  ],
+  "delivery": [
+    {
+      "id": "r090",
+      "license": "CC0-1.0",
+      "start": 11.996,
+      "length": 0.158
+    }
+  ],
+  "globe": [
+    {
+      "id": "r091",
+      "license": "CC0-1.0",
+      "start": 5.276,
+      "length": 0.06,
+      "pitch": 0.62
+    }
+  ],
+  "verified": [
+    {
+      "id": "r092",
+      "license": "CC0-1.0",
+      "start": 0.064,
+      "length": 0.156
+    }
+  ],
+  "smile": [
+    {
+      "id": "r093",
+      "license": "CC0-1.0",
+      "start": 2.434,
+      "length": 0.132,
+      "pitch": 0.65
+    }
+  ],
+  "dots": [
+    {
+      "id": "r094",
+      "license": "CC0-1.0",
+      "start": 21.284,
+      "length": 0.06
+    }
+  ],
+  "filter": [
+    {
+      "id": "r095",
+      "license": "CC0-1.0",
+      "start": 7.394,
+      "length": 0.148
+    }
+  ],
+  "dashboard": [
+    {
+      "id": "r096",
+      "license": "CC0-1.0",
+      "start": 0.01,
+      "length": 0.14
+    }
+  ],
+  "list": [
+    {
+      "id": "r097",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.102
+    }
+  ],
+  "copy": [
+    {
+      "id": "r098",
+      "license": "CC0-1.0",
+      "start": 12.56,
+      "length": 0.22
+    }
+  ],
+  "login": [
+    {
+      "id": "r099",
+      "license": "CC0-1.0",
+      "start": 0.218,
+      "length": 0.234
+    }
+  ],
+  "send": [
+    {
+      "id": "r100",
+      "license": "CC0-1.0",
+      "start": 0.594,
+      "length": 0.322
+    }
+  ],
+  "share": [
+    {
+      "id": "r101",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.366
+    }
+  ],
+  "external": [
+    {
+      "id": "r102",
+      "license": "CC0-1.0",
+      "start": 0.098,
+      "length": 0.076
+    }
+  ],
+  "school": [
+    {
+      "id": "r103",
+      "license": "CC0-1.0",
+      "start": 1.538,
+      "length": 0.092
+    }
+  ],
+  "bag": [
+    {
+      "id": "r104",
+      "license": "CC0-1.0",
+      "start": 7.732,
+      "length": 0.15
+    }
+  ],
+  "history": [
+    {
+      "id": "r105",
+      "license": "CC0-1.0",
+      "start": 3.812,
+      "length": 0.06
+    }
+  ],
+  "userPlus": [
+    {
+      "id": "r106",
+      "license": "CC0-1.0",
+      "start": 1.316,
+      "length": 0.06
+    }
+  ],
+  "shield": [
+    {
+      "id": "r107",
+      "license": "CC0-1.0",
+      "start": 8.458,
+      "length": 0.15
+    }
+  ],
+  "link": [
+    {
+      "id": "r108",
+      "license": "CC0-1.0",
+      "start": 2.24,
+      "length": 0.14
+    }
+  ],
+  "building": [
+    {
+      "id": "r109",
+      "license": "CC0-1.0",
+      "start": 0.132,
+      "length": 0.084,
+      "pitch": 0.62
+    }
+  ],
+  "folder": [
+    {
+      "id": "r110",
+      "license": "CC0-1.0",
+      "start": 8.385,
+      "length": 0.3
+    }
+  ],
+  "wrench": [
+    {
+      "id": "r111",
+      "license": "CC0-1.0",
+      "start": 0.5,
+      "length": 0.24
+    }
+  ],
+  "wallet": [
+    {
+      "id": "r112",
+      "license": "CC0-1.0",
+      "start": 0.05,
+      "length": 0.1
+    }
+  ],
+  "sliders": [
+    {
+      "id": "r113",
+      "license": "CC0-1.0",
+      "start": 0.44,
+      "length": 0.36
+    }
+  ],
+  "printer": [
+    {
+      "id": "r114",
+      "license": "CC0-1.0",
+      "start": 1.185,
+      "length": 0.32
+    }
+  ],
+  "briefcase": [
+    {
+      "id": "r115",
+      "license": "CC0-1.0",
+      "start": 14.665,
+      "length": 0.12
+    }
+  ],
+  "shop": [
+    {
+      "id": "r116",
+      "license": "CC0-1.0",
+      "start": 0.065,
+      "length": 0.6
+    }
+  ],
+  "trend": [
+    {
+      "id": "r117",
+      "license": "CC0-1.0",
+      "start": 0.006,
+      "length": 0.4
+    }
+  ],
+  "video": [
+    {
+      "id": "r118",
+      "license": "CC0-1.0",
+      "start": 1.585,
+      "length": 0.35
+    }
+  ],
+  "smartphone": [
+    {
+      "id": "r119",
+      "license": "CC0-1.0",
+      "start": 0.08,
+      "length": 0.38
+    }
+  ],
+  "receipt": [
+    {
+      "id": "r120",
+      "license": "CC0-1.0",
+      "start": 0.375,
+      "length": 0.36
+    }
+  ],
+  "box": [
+    {
+      "id": "r121",
+      "license": "CC0-1.0",
+      "start": 2.165,
+      "length": 0.22
+    }
+  ],
+  "piggy": [
+    {
+      "id": "r122",
+      "license": "CC0-1.0",
+      "start": 4.51,
+      "length": 0.38
+    }
+  ],
+  "map": [
+    {
+      "id": "r123",
+      "license": "CC0-1.0",
+      "start": 0.8,
+      "length": 0.34
+    }
+  ],
+  "megaphone": [
+    {
+      "id": "r124",
+      "license": "CC0-1.0",
+      "start": 0.03,
+      "length": 0.4
+    }
+  ],
+  "power": [
+    {
+      "id": "r125",
+      "license": "CC0-1.0",
+      "start": 0.315,
+      "length": 0.24
+    }
+  ],
+  "restart": [
+    {
+      "id": "r126",
+      "license": "CC0-1.0",
+      "start": 0.325,
+      "length": 0.4
+    }
+  ],
+  "paw": [
+    {
+      "id": "r127",
+      "license": "CC0-1.0",
+      "start": 0.47,
+      "length": 0.34
+    }
+  ],
+  "qr": [
+    {
+      "id": "r128",
+      "license": "CC0-1.0",
+      "start": 0.085,
+      "length": 0.16
+    }
+  ],
+  "compass": [
+    {
+      "id": "r129",
+      "license": "CC0-1.0",
+      "start": 3.26,
+      "length": 0.45
+    }
+  ],
+  "paperclip": [
+    {
+      "id": "r130",
+      "license": "CC0-1.0",
+      "start": 0.006,
+      "length": 0.28
+    }
+  ],
+  "hourglass": [
+    {
+      "id": "r131",
+      "license": "CC0-1.0",
+      "start": 0.2,
+      "length": 0.4
+    }
+  ],
+  "flag": [
+    {
+      "id": "r132",
+      "license": "CC0-1.0",
+      "start": 1.265,
+      "length": 0.42
+    }
+  ],
+  "car": [
+    {
+      "id": "r133",
+      "license": "CC0-1.0",
+      "start": 0.145,
+      "length": 0.3
+    }
+  ],
+  "read": [
+    {
+      "id": "r134",
+      "license": "CC0-1.0",
+      "start": 0.21,
+      "length": 0.16
+    }
+  ],
+  "sort": [
+    {
+      "id": "r135",
+      "license": "CC0-1.0",
+      "start": 3.92,
+      "length": 0.36
+    }
+  ],
+  "reply": [
+    {
+      "id": "r136",
+      "license": "CC0-1.0",
+      "start": 0.04,
+      "length": 0.18
+    }
+  ],
+  "tap": [
+    {
+      "id": "r137",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.16
+    }
+  ],
+  "calculator": [
+    {
+      "id": "r138",
+      "license": "CC0-1.0",
+      "start": 1.69,
+      "length": 0.26
+    }
+  ],
+  "cloudUpload": [
+    {
+      "id": "r139",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.42
+    }
+  ],
+  "swatches": [
+    {
+      "id": "r140",
+      "license": "CC0-1.0",
+      "start": 0.075,
+      "length": 0.36
+    }
+  ],
+  "live": [
+    {
+      "id": "r141",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.42
+    }
+  ],
+  "gamepad": [
+    {
+      "id": "r142",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.28
+    }
+  ],
+  "speedometer": [
+    {
+      "id": "r143",
+      "license": "CC0-1.0",
+      "start": 0.1,
+      "length": 0.6
+    }
+  ],
+  "ticket": [
+    {
+      "id": "r144",
+      "license": "CC0-1.0",
+      "start": 0.135,
+      "length": 0.32
+    }
+  ],
+  "fullscreen": [
+    {
+      "id": "r145",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.34
+    }
+  ],
+  "layers": [
+    {
+      "id": "r146",
+      "license": "CC0-1.0",
+      "start": 0.185,
+      "length": 0.36
+    }
+  ],
+  "battery": [
+    {
+      "id": "r147",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.62
+    }
+  ],
+  "bug": [
+    {
+      "id": "r148",
+      "license": "CC0-1.0",
+      "start": 0.73,
+      "length": 0.14
+    }
+  ],
+  "coffee": [
+    {
+      "id": "r149",
+      "license": "CC0-1.0",
+      "start": 1.95,
+      "length": 0.22
+    }
+  ],
+  "chef": [
+    {
+      "id": "r150",
+      "license": "CC0-1.0",
+      "start": 0.05,
+      "length": 0.5
+    }
+  ],
+  "umbrella": [
+    {
+      "id": "r151",
+      "license": "CC0-1.0",
+      "start": 0.7,
+      "length": 0.3
+    }
+  ],
+  "music": [
+    {
+      "id": "r152",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.5
+    }
+  ],
+  "tv": [
+    {
+      "id": "r153",
+      "license": "CC0-1.0",
+      "start": 0.02,
+      "length": 0.5
+    }
+  ],
+  "server": [
+    {
+      "id": "r154",
+      "license": "CC0-1.0",
+      "start": 0.15,
+      "length": 0.26
+    }
+  ],
+  "wand": [
+    {
+      "id": "r155",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.6
+    }
+  ],
+  "pie": [
+    {
+      "id": "r156",
+      "license": "CC0-1.0",
+      "start": 0.14,
+      "length": 0.2
+    }
+  ],
+  "pill": [
+    {
+      "id": "r157",
+      "license": "CC0-1.0",
+      "start": 1.81,
+      "length": 0.2
+    }
+  ],
+  "pause": [
+    {
+      "id": "r158",
+      "license": "CC0-1.0",
+      "start": 0.2,
+      "length": 0.42
+    }
+  ],
+  "keyboard": [
+    {
+      "id": "r159",
+      "license": "CC0-1.0",
+      "start": 0.2,
+      "length": 0.2
+    }
+  ],
+  "bluetooth": [
+    {
+      "id": "r160",
+      "license": "CC0-1.0",
+      "start": 0.395,
+      "length": 0.25
+    }
+  ],
+  "monitor": [
+    {
+      "id": "r161",
+      "license": "CC0-1.0",
+      "start": 0.08,
+      "length": 0.2
+    }
+  ],
+  "mouse": [
+    {
+      "id": "r162",
+      "license": "CC0-1.0",
+      "start": 0.195,
+      "length": 0.1
+    }
+  ],
+  "rain": [
+    {
+      "id": "r163",
+      "license": "CC0-1.0",
+      "start": 2,
+      "length": 0.45
+    }
+  ],
+  "snowflake": [
+    {
+      "id": "r164",
+      "license": "CC0-1.0",
+      "start": 0.53,
+      "length": 0.32
+    }
+  ],
+  "wind": [
+    {
+      "id": "r165",
+      "license": "CC0-1.0",
+      "start": 0.1,
+      "length": 0.42
+    }
+  ],
+  "temperature": [
+    {
+      "id": "r166",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.2
+    }
+  ],
+  "safe": [
+    {
+      "id": "r167",
+      "license": "CC0-1.0",
+      "start": 0.37,
+      "length": 0.34
+    }
+  ],
+  "crown": [
+    {
+      "id": "r168",
+      "license": "CC0-1.0",
+      "start": 6.12,
+      "length": 0.3
+    }
+  ],
+  "atom": [
+    {
+      "id": "r169",
+      "license": "CC0-1.0",
+      "start": 0.1,
+      "length": 0.4
+    }
+  ],
+  "testTube": [
+    {
+      "id": "r170",
+      "license": "CC0-1.0",
+      "start": 0.16,
+      "length": 0.45
+    }
+  ],
+  "stethoscope": [
+    {
+      "id": "r171",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.17
+    }
+  ],
+  "syringe": [
+    {
+      "id": "r172",
+      "license": "CC0-1.0",
+      "start": 0.06,
+      "length": 0.3
+    }
+  ],
+  "plug": [
+    {
+      "id": "r173",
+      "license": "CC0-1.0",
+      "start": 0.015,
+      "length": 0.2
+    }
+  ],
+  "usb": [
+    {
+      "id": "r174",
+      "license": "CC0-1.0",
+      "start": 4.59,
+      "length": 0.2
+    }
+  ],
+  "flashlight": [
+    {
+      "id": "r175",
+      "license": "CC0-1.0",
+      "start": 0.09,
+      "length": 0.13
+    }
+  ],
+  "siren": [
+    {
+      "id": "r176",
+      "license": "CC0-1.0",
+      "start": 0.06,
+      "length": 0.27
+    }
+  ],
+  "bus": [
+    {
+      "id": "r177",
+      "license": "CC0-1.0",
+      "start": 0.33,
+      "length": 0.32
+    }
+  ],
+  "bicycle": [
+    {
+      "id": "r178",
+      "license": "CC0-1.0",
+      "start": 0.78,
+      "length": 0.35
+    }
+  ],
+  "suitcase": [
+    {
+      "id": "r179",
+      "license": "CC0-1.0",
+      "start": 1.67,
+      "length": 0.22
+    }
+  ],
+  "basketball": [
+    {
+      "id": "r180",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.3
+    }
+  ],
+  "speaker": [
+    {
+      "id": "r181",
+      "license": "CC0-1.0",
+      "start": 0.1,
+      "length": 0.2
+    }
+  ],
+  "starState": [
+    {
+      "id": "r182",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.45
+    }
+  ],
+  "likeState": [
+    {
+      "id": "r183",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.25
+    }
+  ],
+  "copyState": [
+    {
+      "id": "r184",
+      "license": "CC0-1.0",
+      "start": 2.26,
+      "length": 0.35
+    }
+  ],
+  "followState": [
+    {
+      "id": "r185",
+      "license": "CC0-1.0",
+      "start": 0.05,
+      "length": 0.35
+    }
+  ],
+  "expandState": [
+    {
+      "id": "r186",
+      "license": "CC0-1.0",
+      "start": 5.3,
+      "length": 0.3
+    }
+  ],
+  "fullscreenState": [
+    {
+      "id": "r187",
+      "license": "CC0-1.0",
+      "start": 0.195,
+      "length": 0.45
+    }
+  ],
+  "videoState": [
+    {
+      "id": "r188",
+      "license": "CC0-1.0",
+      "start": 1.07,
+      "length": 0.3
+    }
+  ],
+  "pinState": [
+    {
+      "id": "r189",
+      "license": "CC0-1.0",
+      "start": 0.04,
+      "length": 0.25
+    }
+  ],
+  "undo": [
+    {
+      "id": "r190",
+      "license": "CC0-1.0",
+      "start": 0.29,
+      "length": 0.3
+    }
+  ],
+  "redo": [
+    {
+      "id": "r191",
+      "license": "CC0-1.0",
+      "start": 1.89,
+      "length": 0.4
+    }
+  ],
+  "zoomIn": [
+    {
+      "id": "r192",
+      "license": "CC0-1.0",
+      "start": 0.62,
+      "length": 0.38
+    }
+  ],
+  "swap": [
+    {
+      "id": "r193",
+      "license": "CC0-1.0",
+      "start": 2.185,
+      "length": 0.42
+    }
+  ],
+  "block": [
+    {
+      "id": "r194",
+      "license": "CC0-1.0",
+      "start": 0.045,
+      "length": 0.55
+    }
+  ],
+  "fingerprint": [
+    {
+      "id": "r195",
+      "license": "CC0-1.0",
+      "start": 5.095,
+      "length": 0.3
+    }
+  ],
+  "task": [
+    {
+      "id": "r196",
+      "license": "CC0-1.0",
+      "start": 0.76,
+      "length": 0.2
+    }
+  ],
+  "inbox": [
+    {
+      "id": "r197",
+      "license": "CC0-1.0",
+      "start": 0.9,
+      "length": 0.4
+    }
+  ],
+  "edit": [
+    {
+      "id": "r198",
+      "license": "CC0-1.0",
+      "start": 0.005,
+      "length": 0.4
+    }
+  ],
+  "skip": [
+    {
+      "id": "r199",
+      "license": "CC0-1.0",
+      "start": 0.05,
+      "length": 0.36
+    }
+  ],
+  "shuffle": [
+    {
+      "id": "r200",
+      "license": "CC0-1.0",
+      "start": 0.09,
+      "length": 0.45
+    }
+  ],
+  "dislike": [
+    {
+      "id": "r201",
+      "license": "CC0-1.0",
+      "start": 1.215,
+      "length": 0.2
+    }
+  ],
+  "gps": [
+    {
+      "id": "r202",
+      "license": "CC0-1.0",
+      "start": 0.3,
+      "length": 0.5
+    }
+  ],
+  "messages": [
+    {
+      "id": "r203",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.3
+    }
+  ],
+  "stopwatch": [
+    {
+      "id": "r204",
+      "license": "CC0-1.0",
+      "start": 1.55,
+      "length": 0.15
+    }
+  ],
+  "password": [
+    {
+      "id": "r205",
+      "license": "CC0-1.0",
+      "start": 0.025,
+      "length": 0.1
+    }
+  ],
+  "callState": [
+    {
+      "id": "r206",
+      "license": "CC0-1.0",
+      "start": 5.245,
+      "length": 0.3
+    }
+  ],
+  "recordState": [
+    {
+      "id": "r207",
+      "license": "CC0-1.0",
+      "start": 3.185,
+      "length": 0.3
+    }
+  ],
+  "repeatState": [
+    {
+      "id": "r208",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.6
+    }
+  ],
+  "screenState": [
+    {
+      "id": "r209",
+      "license": "CC0-1.0",
+      "start": 0.055,
+      "length": 0.4
+    }
+  ],
+  "subtitleState": [
+    {
+      "id": "r210",
+      "license": "CC0-1.0",
+      "start": 2.175,
+      "length": 0.2
+    }
+  ],
+  "pipState": [
+    {
+      "id": "r211",
+      "license": "CC0-1.0",
+      "start": 0.32,
+      "length": 0.2
+    }
+  ],
+  "handState": [
+    {
+      "id": "r212",
+      "license": "CC0-1.0",
+      "start": 0.11,
+      "length": 0.4
+    }
+  ],
+  "wifiState": [
+    {
+      "id": "r213",
+      "license": "CC0-1.0",
+      "start": 0.005,
+      "length": 0.25
+    }
+  ],
+  "bluetoothState": [
+    {
+      "id": "r214",
+      "license": "CC0-1.0",
+      "start": 4.265,
+      "length": 0.3
+    }
+  ],
+  "chargeState": [
+    {
+      "id": "r215",
+      "license": "CC0-1.0",
+      "start": 0.08,
+      "length": 0.4
+    }
+  ],
+  "lampState": [
+    {
+      "id": "r216",
+      "license": "CC0-1.0",
+      "start": 0.5,
+      "length": 0.25
+    }
+  ],
+  "powerState": [
+    {
+      "id": "r217",
+      "license": "CC0-1.0",
+      "start": 0.09,
+      "length": 0.3
+    }
+  ],
+  "incognitoState": [
+    {
+      "id": "r218",
+      "license": "CC0-1.0",
+      "start": 1.87,
+      "length": 0.3
+    }
+  ],
+  "folderState": [
+    {
+      "id": "r219",
+      "license": "CC0-1.0",
+      "start": 0.535,
+      "length": 0.3
+    }
+  ],
+  "mailState": [
+    {
+      "id": "r220",
+      "license": "CC0-1.0",
+      "start": 5.76,
+      "length": 0.3
+    }
+  ],
+  "cartState": [
+    {
+      "id": "r221",
+      "license": "CC0-1.0",
+      "start": 3.295,
+      "length": 0.4
+    }
+  ],
+  "flagState": [
+    {
+      "id": "r222",
+      "license": "CC0-1.0",
+      "start": 0.655,
+      "length": 0.35
+    }
+  ],
+  "gridState": [
+    {
+      "id": "r223",
+      "license": "CC0-1.0",
+      "start": 0.87,
+      "length": 0.15
+    }
+  ],
+  "sortState": [
+    {
+      "id": "r224",
+      "license": "CC0-1.0",
+      "start": 0.005,
+      "length": 0.1
+    }
+  ],
+  "linkState": [
+    {
+      "id": "r225",
+      "license": "CC0-1.0",
+      "start": 0.53,
+      "length": 0.25
+    }
+  ],
+  "unreadState": [
+    {
+      "id": "r226",
+      "license": "CC0-1.0",
+      "start": 1.385,
+      "length": 0.2
+    }
+  ],
+  "addState": [
+    {
+      "id": "r227",
+      "license": "CC0-1.0",
+      "start": 0.865,
+      "length": 0.3
+    }
+  ],
+  "clearState": [
+    {
+      "id": "r228",
+      "license": "CC0-1.0",
+      "start": 4.945,
+      "length": 0.3
+    }
+  ],
+  "sidebarState": [
+    {
+      "id": "r229",
+      "license": "CC0-1.0",
+      "start": 2.955,
+      "length": 0.4
+    }
+  ],
+  "panelState": [
+    {
+      "id": "r230",
+      "license": "CC0-1.0",
+      "start": 2.245,
+      "length": 0.3
+    }
+  ],
+  "cube": [
+    {
+      "id": "r231",
+      "license": "CC0-1.0",
+      "start": 0.39,
+      "length": 0.15
+    }
+  ],
+  "openBook": [
+    {
+      "id": "r232",
+      "license": "CC0-1.0",
+      "start": 0.055,
+      "length": 0.25
+    }
+  ],
+  "boxing": [
+    {
+      "id": "r233",
+      "license": "CC0-1.0",
+      "start": 0.225,
+      "length": 0.3
+    }
+  ],
+  "diploma": [
+    {
+      "id": "r234",
+      "license": "CC0-1.0",
+      "start": 4.395,
+      "length": 0.28
+    }
+  ],
+  "support": [
+    {
+      "id": "r235",
+      "license": "CC0-1.0",
+      "start": 3.385,
+      "length": 0.25
+    }
+  ],
+  "drawers": [
+    {
+      "id": "r236",
+      "license": "CC0-1.0",
+      "start": 0.065,
+      "length": 0.3
+    }
+  ],
+  "armchair": [
+    {
+      "id": "r237",
+      "license": "CC0-1.0",
+      "start": 1.035,
+      "length": 0.32
+    }
+  ],
+  "sprout": [
+    {
+      "id": "r238",
+      "license": "CC0-1.0",
+      "start": 0.21,
+      "length": 0.15
+    }
+  ],
+  "floorplan": [
+    {
+      "id": "r239",
+      "license": "CC0-1.0",
+      "start": 0.23,
+      "length": 0.3
+    }
+  ],
+  "move": [
+    {
+      "id": "r240",
+      "license": "CC0-1.0",
+      "start": 0.115,
+      "length": 0.25
+    }
+  ],
+  "function": [
+    {
+      "id": "r241",
+      "license": "CC0-1.0",
+      "start": 2.595,
+      "length": 0.25
+    }
+  ],
+  "bank": [
+    {
+      "id": "r242",
+      "license": "CC0-1.0",
+      "start": 0.015,
+      "length": 0.35
+    }
+  ],
+  "puzzle": [
+    {
+      "id": "r243",
+      "license": "CC0-1.0",
+      "start": 0.53,
+      "length": 0.2
+    }
+  ],
+  "hammer": [
+    {
+      "id": "r244",
+      "license": "CC0-1.0",
+      "start": 0.045,
+      "length": 0.3
+    }
+  ],
+  "terminal": [
+    {
+      "id": "r245",
+      "license": "CC0-1.0",
+      "start": 2.38,
+      "length": 0.3
+    }
+  ],
+  "stop": [
+    {
+      "id": "r246",
+      "license": "CC0-1.0",
+      "start": 4.2,
+      "length": 0.3,
+      "pitch": 0.8
+    }
+  ],
+  "fork": [
+    {
+      "id": "r247",
+      "license": "CC0-1.0",
+      "start": 4.08,
+      "length": 0.2
+    }
+  ],
+  "pullRequest": [
+    {
+      "id": "r248",
+      "license": "CC0-1.0",
+      "start": 0.005,
+      "length": 0.2
+    }
+  ],
+  "commit": [
+    {
+      "id": "r249",
+      "license": "CC0-1.0",
+      "start": 0.78,
+      "length": 0.2
+    }
+  ],
+  "branch": [
+    {
+      "id": "r250",
+      "license": "CC0-1.0",
+      "start": 0.02,
+      "length": 0.2,
+      "pitch": 0.8
+    }
+  ],
+  "repeat": [
+    {
+      "id": "r251",
+      "license": "CC0-1.0",
+      "start": 1.33,
+      "length": 0.3
+    }
+  ],
+  "cpu": [
+    {
+      "id": "r252",
+      "license": "CC0-1.0",
+      "start": 0.045,
+      "length": 0.2
+    }
+  ],
+  "cloud": [
+    {
+      "id": "r253",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.35
+    }
+  ],
+  "workflow": [
+    {
+      "id": "r254",
+      "license": "CC0-1.0",
+      "start": 1.62,
+      "length": 0.28
+    }
+  ],
+  "balancer": [
+    {
+      "id": "r255",
+      "license": "CC0-1.0",
+      "start": 0.53,
+      "length": 0.1
+    }
+  ],
+  "queue": [
+    {
+      "id": "r256",
+      "license": "CC0-1.0",
+      "start": 6.445,
+      "length": 0.2
+    }
+  ],
+  "replica": [
+    {
+      "id": "r257",
+      "license": "CC0-1.0",
+      "start": 0.75,
+      "length": 0.32
+    }
+  ],
+  "cdn": [
+    {
+      "id": "r258",
+      "license": "CC0-1.0",
+      "start": 0,
+      "length": 0.35
+    }
+  ],
+  "router": [
+    {
+      "id": "r259",
+      "license": "CC0-1.0",
+      "start": 0.11,
+      "length": 0.3
+    }
+  ],
+  "storage": [
+    {
+      "id": "r260",
+      "license": "CC0-1.0",
+      "start": 16.675,
+      "length": 0.2
+    }
+  ],
+  "flask": [
+    {
+      "id": "r261",
+      "license": "CC0-1.0",
+      "start": 0.21,
+      "length": 0.3
+    }
+  ],
+  "grip": [
+    {
+      "id": "r262",
+      "license": "CC0-1.0",
+      "start": 0.165,
+      "length": 0.3
+    }
+  ]
+}
