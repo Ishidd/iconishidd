@@ -1,6 +1,7 @@
 {
   "name": "iconishidd-lab",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "build": "node lab/build.mjs",
