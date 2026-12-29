@@ -1,4 +1,4 @@
-// node site/checks/effects.mjs: the beat, the pointers, the text swap, scroll reveal and circular reveal. Pages run side by side.
+// node site/checks/effects.mjs: the beat, the pointers, the text swap, the icons all around, scroll reveal and circular reveal. Pages run side by side.
 import { chromium } from 'playwright-core'
 import { serve } from './serve.mjs'
 const b = await chromium.launch({ channel: 'chrome' })
@@ -146,11 +146,13 @@ await Promise.all([
     const low = await name()
     const waiting = () => p.locator('.unseen').count()
     const n = await waiting()
+    const color = () => p.evaluate(() => document.querySelector('#sky > i:last-of-type').dataset.kind), first = await color()
     await p.waitForTimeout(300); await p.evaluate(() => scrollTo(0, 1e6)); await p.waitForTimeout(900)
-    say('sections appear, also after a jump to the end', n === 6 && (await waiting()) === 0, n)
-    await p.waitForTimeout(500)
+    say('sections appear, also after a jump to the end', n >= 6 && (await waiting()) === 0, n)
+    for (let i = 0; i < 20 && !(await name()).every(y => y === 0); i++) await p.waitForTimeout(150)
     const edges = await p.evaluate(() => { const foot = document.querySelector('.foot').getBoundingClientRect(); const all = [...document.querySelectorAll('.huge i')].map(el => el.getBoundingClientRect()); return Math.max(Math.abs(all[0].left - foot.left), Math.abs(all.at(-1).right - foot.right)) / foot.width })
     say('the name in the footer rises and fills the width', low.length === 10 && low.every(y => y > 0) && (await name()).every(y => y === 0) && edges < 0.03, edges.toFixed(3))
+    await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(4600); say('the color behind the first part moves on', (await color()) !== first)
     const q = await open({}, '#use'); await q.waitForTimeout(1000)
     say('a direct link to Install shows it', (await q.evaluate(() => getComputedStyle(document.getElementById('use')).opacity)) === '1' && (await q.evaluate(() => document.getElementById('use').getBoundingClientRect().top)) < 200)
     const state = () => p.evaluate(() => [document.documentElement.dataset.theme, document.documentElement.hasAttribute('data-turning')].join())
@@ -175,6 +177,72 @@ await Promise.all([
     await p.click('#loud'); await p.waitForTimeout(2600); const times = await p.evaluate(() => starts)
     say('phone: eight steps on the beat', times.length > 3 && spread(times) < 10, `${times.length} sounds, ${spread(times).toFixed(1)} ms`)
     say('no errors, phone', !p.err.length, p.err.join())
+  })(),
+  (async () => {
+    const p = await open({}, '#world')
+    await p.waitForTimeout(1800)
+    // Where a drop is, from the middle of the page part.
+    const drops = () => p.evaluate(() => { const g = document.getElementById('globe').getBoundingClientRect(); return [...document.querySelectorAll('.spot')].filter(el => el.style.visibility === 'visible').map(el => { const r = el.getBoundingClientRect(); return { id: el.dataset.icon, x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2, in: r.top > g.top + 20 && r.bottom < Math.min(g.bottom, innerHeight) - 5 && r.left > 20 && r.right < innerWidth - 20 } }) })
+    const find = async id => (await drops()).find(d => d.id === id)
+    // How far the icons went between two moments, each compared with itself: the middle one and the farthest one.
+    const went = (a, c) => { const d = a.flatMap(x => { const y = c.find(z => z.id === x.id); return y ? [Math.hypot(x.x - y.x, x.y - y.y)] : [] }).sort((x, y) => x - y); return { middle: d[d.length >> 1], most: d.at(-1) } }
+    // Like a visitor: go to the dot, follow it while the shape leans, press.
+    const dot = async kind => { const at = async () => { const r = await p.locator(`#lands [data-kind=${kind}]`).boundingBox(); await p.mouse.move(r.x + r.width / 2, r.y + r.height / 2, { steps: 6 }) }; await at(); await p.waitForTimeout(250); await at(); await p.mouse.down(); await p.mouse.up() }
+    const text = p.locator('#core')
+    const all = await drops()
+    const box = await p.evaluate(() => { const all = [...document.querySelectorAll('#greet h2, #greet p')].flatMap(el => { const r = document.createRange(); r.selectNodeContents(el.firstChild); return [...r.getClientRects()] }); return { l: Math.min(...all.map(b => b.left)), r: Math.max(...all.map(b => b.right)), t: Math.min(...all.map(b => b.top)), b: Math.max(...all.map(b => b.bottom)) } })
+    say('all around: 264 icons, none over the text', (await p.locator('.spot').count()) === 264 && all.length > 60 && !all.some(d => d.x + d.r > box.l && d.x - d.r < box.r && d.y + d.r > box.t && d.y - d.r < box.b), all.length)
+    const pairs = all.flatMap((a, i) => all.slice(i + 1).map(c => (Math.hypot(a.x - c.x, a.y - c.y)) / (a.r + c.r)))
+    say('all around: no icon covers another', Math.min(...pairs) > 0.85, Math.min(...pairs).toFixed(2))
+    say('all around: they turn by themselves', went(all, await drops()).middle > 0.5)
+    const one = all.filter(d => d.in && d.x > box.r + 160)[0]
+    await p.mouse.move(one.x + 25, one.y); await p.waitForTimeout(500)
+    const told = await text.locator('h3').innerText()
+    const met = (await drops()).sort((a, c) => c.r - a.r).find(d => Math.hypot(d.x - one.x - 25, d.y - one.y) < d.r)
+    say('all around: the icon beside the cursor comes to it, without sound', !!met && !!told && (await starts(p)) === 0, told)
+    await p.mouse.down(); await p.mouse.up(); await p.waitForTimeout(700)
+    say('all around: a press sounds once', (await starts(p)) === 1, await starts(p))
+    // The cursor stays in the empty band at the top while the page part is dragged.
+    await p.click('#halt'); await p.waitForTimeout(3200)
+    const calm = await drops(); await p.waitForTimeout(300); const still = await drops()
+    say('all around: the button stops the turning', went(calm, still).middle < 0.3 && went(calm, still).most < 3, JSON.stringify(went(calm, still)))
+    const g = await p.locator('#globe').boundingBox(), sound = await starts(p)
+    // One at the side, pulled outwards. Towards the text the icons flow around the shape instead.
+    const grip = still.filter(d => d.in && d.x > 1010).sort((a, c) => a.x - c.x)[0]
+    await p.mouse.move(grip.x, grip.y); await p.mouse.down(); await p.mouse.move(grip.x + 110, grip.y, { steps: 16 }); await p.waitForTimeout(500); const gone = await find(grip.id); await p.mouse.up(); await p.waitForTimeout(300)
+    say('all around: an icon follows the hand and stays silent', gone.x - grip.x > 60 && gone.x - grip.x < 230 && (await starts(p)) === sound, (gone.x - grip.x).toFixed(0))
+    // The shape behind the text: its color at a point just outside of the edge at rest.
+    const edge = () => p.evaluate(() => { const c = document.getElementById('sea'), x = c.getContext('2d'), k = c.width / c.clientWidth, core = document.getElementById('core').getBoundingClientRect(), at = c.getBoundingClientRect(); const cx = (core.left + core.width / 2 - at.left) * k, cy = (core.top + core.height / 2 - at.top) * k; let n = 0; const row = x.getImageData(cx, cy, c.width - cx, 1).data; const same = i => [0, 1, 2].every(j => Math.abs(row[i * 4 + j] - row[j]) < 3); while (same(n)) n++; return n / k })
+    await p.mouse.move(2, 2); await p.waitForTimeout(1200); const rest = await edge()
+    await p.mouse.move(640 + rest, g.y + g.height / 2, { steps: 8 }); await p.waitForTimeout(700); const out = await edge()
+    say('all around: the shape behind the text reaches for the cursor', out > rest + 8, `${rest.toFixed(0)} to ${out.toFixed(0)}`)
+    await p.mouse.move(640 + 150, g.y + g.height / 2, { steps: 8 }); await p.waitForTimeout(800); const before = await edge()
+    await p.mouse.down(); await p.mouse.up(); const wave = []; for (let i = 0; i < 12; i++) { wave.push(await edge()); await p.waitForTimeout(30) }
+    say('all around: a press on it makes it wobble, without sound', Math.max(...wave) - Math.min(...wave) > 12 && (await starts(p)) === sound, `${before.toFixed(0)}, then ${Math.min(...wave).toFixed(0)} to ${Math.max(...wave).toFixed(0)}`)
+    const top = await p.evaluate(() => scrollY)
+    await dot('Nature'); await p.waitForTimeout(1300)
+    const nature = await p.evaluate(() => [...document.querySelectorAll('.spot.only')].filter(el => el.style.visibility === 'visible').length + '/' + document.querySelectorAll('.spot.only').length)
+    say('all around: a group turns into view, the page stays', nature.split('/')[0] === nature.split('/')[1] && (await p.evaluate(() => scrollY)) === top, nature)
+    const sky = () => p.evaluate(() => document.querySelector('#sky > i:last-of-type').dataset.kind)
+    const green = await sky(); await dot('Interface'); await p.waitForTimeout(2600)
+    say('all around: the color behind follows the group', green !== (await sky()) && (await text.locator('h3').innerText()) === 'Interface')
+    const ends = await p.evaluate(() => { const dots = [...document.querySelectorAll('#lands button')].map(el => el.getBoundingClientRect()), core = document.getElementById('core').getBoundingClientRect(); return { inside: dots.length === 12 && dots.every(d => d.left >= core.left && d.right <= core.right && d.bottom <= core.bottom + 1 && d.width >= 24) } })
+    say('all around: the groups are inside the shape', ends.inside)
+    await dot('Interface'); await p.focus('#globe'); const n = await starts(p)
+    await p.keyboard.press('ArrowRight'); await p.waitForTimeout(700); const first = await text.locator('h3').innerText()
+    await p.keyboard.press('ArrowRight'); await p.waitForTimeout(700); const second = await text.locator('h3').innerText()
+    await p.keyboard.press('Enter'); await p.waitForTimeout(400)
+    say('all around: arrow keys and Enter', first !== second && (await starts(p)) === n + 1, `${first}, ${second}`)
+    await p.click('#core a'); await p.waitForTimeout(600)
+    say('all around: the link leads to the icon in the library', (await p.evaluate(() => location.hash)) === '#icons' && (await p.locator('.who h2').innerText()) === second)
+    say('no errors, all around', !p.err.length, p.err.join())
+  })(),
+  (async () => {
+    const p = await open({ reducedMotion: 'reduce' }, '#world'); await p.waitForTimeout(1200)
+    const drops = () => p.evaluate(() => [...document.querySelectorAll('.spot')].map(el => el.style.visibility + el.style.transform).join())
+    const a = await drops(); await p.waitForTimeout(700)
+    say('reduced motion: the icons around the text stand still', a.includes('visible') && a === (await drops()) && (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)))
+    say('no errors, all around without motion', !p.err.length, p.err.join())
   })(),
 ])
 console.log(bad ? `${bad} problems` : 'No problems')

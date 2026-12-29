@@ -30,7 +30,7 @@ const buffers = new Map()
 let ctx
 // Browsers allow sound only after a press, so this is called by the first one and not while the page loads.
 const audio = () => (ctx ??= new AudioContext())
-// The server sometimes drops a connection that was idle for some seconds, and the browser then waits on it for a long time.
+// The server sometimes icons a connection that was idle for some seconds, and the browser then waits on it for a long time.
 // Without credentials the browser takes another connection, and that one answers at once.
 // It must not use the cache, or it would wait for the first request of the same file.
 async function grab(key) {
@@ -743,6 +743,541 @@ function direct(first) {
 $('demo').onclick = () => { demo.wanted = !demo.wanted; direct() }
 calm.addEventListener('change', direct)
 
+// ---- look around: all icons as one soft surface on the inside of a ball, with the text in the middle
+
+const world = { yaw: 0.5, pitch: -0.25, turn: 0, tip: 0, wanted: !calm.matches, seen: false, inside: false, spots: [], stage: [], at: null, way: null, cursor: null, time: 0, idle: 0, lean: { x: 0, y: 0, vx: 0, vy: 0 }, tint: 0 }
+const globe = $('globe')
+const sea = $('sea').getContext('2d')
+const far = (a, b) => Math.acos(Math.min(1, Math.max(-1, a.x * b.x + a.y * b.y + a.z * b.z)))
+const point = (up, round) => ({ up, round, x: Math.cos(up) * Math.sin(round), y: -Math.sin(up), z: Math.cos(up) * Math.cos(round) })
+// Points with even distances, along a spiral from pole to pole.
+const spiral = n => Array.from({ length: n }, (_, i) => point(Math.asin(1 - (2 * i + 1) / n), (i * Math.PI * (3 - Math.sqrt(5))) % (2 * Math.PI)))
+
+// Gives each group one area. Two icons change places as long as that brings both closer to their groups.
+function continents() {
+  const all = spiral(ICONS.length)
+  let middles = spiral(bands.length)
+  const owner = []
+  const pairs = all.flatMap((p, i) => middles.map((m, k) => [far(p, m) - Math.sqrt(bands[k][1].length / ICONS.length), i, k])).sort((a, b) => a[0] - b[0])
+  const room = bands.map(([, list]) => list.length)
+  for (const [, i, k] of pairs) if (owner[i] === undefined && room[k]) { owner[i] = k; room[k]-- }
+  for (let round = 0; round < 6; round++) {
+    middles = middles.map((_, k) => {
+      const sum = all.reduce((s, p, i) => (owner[i] === k ? { x: s.x + p.x, y: s.y + p.y, z: s.z + p.z } : s), { x: 0, y: 0, z: 0 })
+      const long = Math.hypot(sum.x, sum.y, sum.z)
+      return point(Math.asin(-sum.y / long), Math.atan2(sum.x, sum.z))
+    })
+    const cost = all.map(p => middles.map(m => far(p, m) ** 2))
+    for (let i = 0; i < all.length; i++) for (let j = 0; j < i; j++) {
+      const [a, b] = [owner[i], owner[j]]
+      if (a !== b && cost[i][b] + cost[j][a] < cost[i][a] + cost[j][b] - 1e-9) [owner[i], owner[j]] = [b, a]
+    }
+  }
+  // The best known icons stand in the middle of their group.
+  return bands.flatMap(([kind, list], k) => all.filter((_, i) => owner[i] === k).sort((a, b) => far(a, middles[k]) - far(b, middles[k])).map((p, i) => ({ way: p, id: list[i].id, kind, middle: middles[k] })))
+}
+// Where a point stands for the viewer: z is 1 in the middle of the picture. The far side is seen, so x and y count to the left and up.
+function seenAt(p) {
+  const x = p.x * Math.cos(world.yaw) + p.z * Math.sin(world.yaw)
+  const z = p.z * Math.cos(world.yaw) - p.x * Math.sin(world.yaw)
+  return { x, y: p.y * Math.cos(world.pitch) - z * Math.sin(world.pitch), z: p.y * Math.sin(world.pitch) + z * Math.cos(world.pitch) }
+}
+function buildGlobe() {
+  if (world.spots.length) return
+  world.spots = continents()
+  world.fronts = bands.map(([kind]) => world.spots.find(spot => spot.kind === kind))
+  $('scene').append(...world.spots.map((spot, i) => {
+    const el = make('div', { className: 'spot', innerHTML: art(spot.id, 'solid') }, { icon: spot.id, kind: spot.kind })
+    el.setAttribute('aria-hidden', true)
+    return Object.assign(spot, { el, i, x: 0, y: 0, vx: 0, vy: 0, mx: 0, my: 0, big: 1, pale: 1 }).el
+  }))
+  measure()
+}
+const VEIL = 150
+function measure() {
+  // On the other pages this part has no size.
+  if (!world.spots.length || !globe.clientHeight) return
+  const sharp = Math.min(devicePixelRatio, 2)
+  Object.assign(world, { w: globe.clientWidth, h: globe.clientHeight, sharp })
+  // How far the eye is from the far side, and the radius of an icon there.
+  world.p = Math.max(world.w * 0.55, 560)
+  world.r = world.p * 0.0445
+  world.pull = world.r * 5
+  world.a = $('core').offsetWidth / 2 * 1.14
+  world.b = $('core').offsetHeight / 2 * 1.42
+  Object.assign(sea.canvas, { width: world.w * sharp, height: world.h * sharp })
+  // Drawn larger than shown, so that an icon stays sharp when it grows.
+  $('scene').style.setProperty('--a', `${world.r * 2}px`)
+  for (const spot of world.spots) spot.on = false
+  world.veil = sea.createLinearGradient(0, -world.h / 2, 0, world.h / 2)
+  for (const [at, k] of [[0, 0], [0.25, 0.14], [0.5, 0.5], [0.75, 0.86], [1, 1]]) for (const way of [at * VEIL / world.h, 1 - at * VEIL / world.h]) world.veil.addColorStop(way, `rgb(0 0 0/${k})`)
+  dyes()
+  paint()
+}
+// The colors of the page, for the canvas.
+function dyes() {
+  const probe = make('i')
+  globe.append(probe)
+  const read = (kind, share) => { probe.dataset.kind = kind; probe.style.color = `color-mix(in oklab,var(--c) ${share}%,var(--page))`; return getComputedStyle(probe).color }
+  world.dyes = Object.fromEntries(bands.map(([kind]) => [kind, { full: read(kind, 17), near: read(kind, 32), told: read(kind, 10), pale: read(kind, 7) }]))
+  probe.style.color = 'var(--lift)'
+  world.dyes.core = getComputedStyle(probe).color
+  probe.remove()
+}
+
+// A soft closed line around a middle. `reach` says how far it goes in each direction.
+function blob(x, y, n, reach) {
+  const at = i => { const t = (i % n) / n * 2 * Math.PI, [rx, ry] = reach(t); return [x + Math.cos(t) * rx, y + Math.sin(t) * ry] }
+  let from = at(0), to = at(1)
+  sea.beginPath()
+  sea.moveTo((from[0] + to[0]) / 2, (from[1] + to[1]) / 2)
+  for (let i = 1; i <= n; i++) {
+    from = to
+    to = at(i + 1)
+    sea.quadraticCurveTo(from[0], from[1], (from[0] + to[0]) / 2, (from[1] + to[1]) / 2)
+  }
+  sea.fill()
+}
+// The cells lie side by side without a gap. Each one is the area that is closer to its icon than to any other, and a bigger icon claims more.
+function clip(shape, nx, ny, limit) {
+  const next = []
+  for (let i = 0; i < shape.length; i++) {
+    const p = shape[i], q = shape[(i + 1) % shape.length], a = p[0] * nx + p[1] * ny - limit, b = q[0] * nx + q[1] * ny - limit
+    if (a <= 0) next.push(p)
+    if (a < 0 !== b < 0) next.push([p[0] + (q[0] - p[0]) * a / (a - b), p[1] + (q[1] - p[1]) * a / (a - b)])
+  }
+  return next
+}
+// The way from an icon to the middle of the part of its cell that can be seen.
+function middleOf(spot, shape) {
+  const { a, b, lean } = world, x = spot.x - lean.x, y = spot.y - lean.y
+  const rho = Math.hypot(x / a, y / b), [ex, ey] = [x / rho / a ** 2, y / rho / b ** 2], long = Math.hypot(ex, ey)
+  const seen = clip(shape, -ex / long, -ey / long, (x * (1 - 1 / rho) * ex + y * (1 - 1 / rho) * ey) / long - 6)
+  let [area, sx, sy] = [0, 0, 0]
+  seen.forEach((p, i) => { const q = seen[(i + 1) % seen.length], k = p[0] * q[1] - q[0] * p[1]; area += k; sx += (p[0] + q[0]) * k; sy += (p[1] + q[1]) * k })
+  return Math.abs(area) < 1 ? [0, 0] : [sx / area / 3, sy / area / 3]
+}
+function cell(spot, all) {
+  const far = spot.r * 2.4
+  let shape = [[-far, -far], [far, -far], [far, far], [-far, far]]
+  for (const other of all) {
+    const dx = other.x - spot.x, dy = other.y - spot.y, d = Math.hypot(dx, dy)
+    if (other === spot || !d || d > far * 2) continue
+    const [nx, ny] = [dx / d, dy / d], limit = (d + (spot.r ** 2 - other.r ** 2) / d) / 2 - 1.5
+    shape = clip(shape, nx, ny, limit)
+    if (shape.length < 3) return
+  }
+  const [mx, my] = middleOf(spot, shape)
+  const share = world.still ? 1 : 0.2
+  spot.mx += (mx - spot.mx) * share
+  spot.my += (my - spot.my) * share
+  // Soft corners, as far as the edges allow it.
+  const soft = spot.r * 0.5
+  sea.beginPath()
+  shape.forEach((p, i) => {
+    const [o, q] = [shape.at(i - 1), shape[(i + 1) % shape.length]]
+    const cut = to => { const long = Math.hypot(to[0] - p[0], to[1] - p[1]) || 1, k = Math.min(soft / long, 0.5); return [spot.x + p[0] + (to[0] - p[0]) * k, spot.y + p[1] + (to[1] - p[1]) * k] }
+    sea.lineTo(...cut(o))
+    sea.quadraticCurveTo(spot.x + p[0], spot.y + p[1], ...cut(q))
+  })
+  sea.fill()
+}
+const dye = spot => world.dyes[spot.kind][globe.dataset.only && globe.dataset.only !== spot.kind ? 'pale' : spot === world.at ? 'near' : 'full']
+
+// The shape behind the text is a soft skin: 32 points on springs, each tied to its neighbors.
+const RIM = 32
+const rim = Array.from({ length: RIM }, () => ({ out: 0, speed: 0 }))
+const around = (s, t) => Math.atan2(Math.sin(s - t), Math.cos(s - t))
+function skin(step) {
+  const { a, b, lean, cursor, held } = world
+  const [x, y] = cursor ? [(cursor.x - lean.x) / a, (cursor.y - lean.y) / b] : [0, 0]
+  // The edge reaches for a cursor that is close to it, from both sides.
+  const near = cursor ? Math.exp(-(((Math.hypot(x, y) - 1) / 0.4) ** 2)) * (held ? 0.36 : 0.27) : 0
+  const to = Math.atan2(y, x)
+  const goal = rim.map((_, i) => near * Math.exp(-(around(i / RIM * 2 * Math.PI, to) ** 2) * 4))
+  for (let half = 0; half < 2; half++) {
+    const off = rim.map(({ out }, i) => out - goal[i])
+    rim.forEach((p, i) => {
+      const pull = off[(i + 1) % RIM] + off[(i + RIM - 1) % RIM] - 2 * off[i]
+      p.speed += (-150 * off[i] + 160 * pull - 5 * p.speed) * step / 2
+    })
+    for (const p of rim) p.out = Math.max(-0.3, Math.min(0.3, p.out + p.speed * step / 2))
+  }
+  return Math.max(...rim.map(p => Math.abs(p.speed))) * a
+}
+// How far the edge is in one direction, 1 at rest.
+function edge(s) {
+  const at = ((s / (2 * Math.PI)) % 1 + 1) % 1 * RIM, i = Math.floor(at)
+  return 1 + rim[i % RIM].out * (1 - at + i) + rim[(i + 1) % RIM].out * (at - i)
+}
+// A press on the shape dents it there. The wave runs around and pushes the icons away.
+function poke({ x, y }) {
+  const { a, b, lean } = world
+  if (calm.matches || Math.hypot((x - lean.x) / a, (y - lean.y) / b) > 1) return
+  const to = Math.atan2((y - lean.y) / b, (x - lean.x) / a), side = Math.min(1, Math.hypot((x - lean.x) / a, (y - lean.y) / b) * 1.6)
+  rim.forEach((p, i) => { const s = i / RIM * 2 * Math.PI; p.speed += 2.2 * (1 - side) * (0.6 + Math.cos(2 * s)) + side * (2 - 6.5 * Math.exp(-(around(s, to) ** 2) * 2.5)) })
+  for (const spot of world.stage) {
+    const d = Math.hypot(spot.x, spot.y) || 1, push = 900 * Math.exp(-Math.max(0, Math.hypot(spot.x / a, spot.y / b) - 1) * 2)
+    spot.vx += spot.x / d * push
+    spot.vy += spot.y / d * push
+  }
+  spin()
+}
+
+// The color behind the home page. The new one fades in over the old one, which costs a phone nothing.
+const sky = { kind: 'Interface' }
+function shift(kind) {
+  if (sky.kind === kind) return
+  sky.kind = kind
+  const layer = make('i', {}, { kind })
+  const old = [...$('sky').querySelectorAll(':scope > i')]
+  old.at(-1).after(layer)
+  layer.animate({ opacity: [0, 1] }, { duration: calm.matches ? 0 : 1800, easing: 'ease-in-out' }).finished.then(() => old.forEach(el => el.remove()), () => {})
+}
+
+// Moves all icons one step and draws them. Without a time everything stands at once where it belongs.
+function paint(ms) {
+  const still = (world.still = !ms || calm.matches)
+  const step = Math.min(ms || 0, 34) / 1000
+  const { w, h, p, a, b, lean, cursor, pull } = world
+  if (!w) return
+  world.time += calm.matches ? 0 : step
+
+  // The text leans to the cursor.
+  const want = world.busy && !still ? { x: lean.x, y: lean.y } : cursor && !still ? { x: cursor.x * (world.held ? 0.13 : 0.07), y: cursor.y * (world.held ? 0.13 : 0.07) } : { x: 0, y: 0 }
+  if (still) Object.assign(lean, want, { vx: 0, vy: 0 })
+  else for (const k of ['x', 'y']) { lean['v' + k] += ((want[k] - lean[k]) * 90 - lean['v' + k] * 11) * step; lean[k] += lean['v' + k] * step }
+
+  let moved = Math.max(Math.abs(lean.vx) + Math.abs(lean.vy), still ? 0 : skin(step))
+  if (still) for (const p of rim) p.out = p.speed = 0
+  const stage = world.stage = []
+  for (const spot of world.spots) {
+    const v = seenAt(spot.way)
+    const x = -v.x * p / (1 + v.z), y = -v.y * p / (1 + v.z), r = world.r * Math.min(2.2, 2 / (1 + v.z))
+    // The text takes its place in the middle, and all others move outwards by the same area.
+    const rho = Math.max(0.02, Math.hypot(x / (a + r), y / (b + r)))
+    const push = Math.sqrt(rho * rho + 1) / rho
+    const [hx, hy] = [x * push, y * push]
+    if (v.z < -0.6 || Math.abs(hx) > w / 2 + r * 2.5 || Math.abs(hy) > h / 2 + r * 2) {
+      if (spot.on !== false || spot.first === undefined) { spot.el.style.visibility = 'hidden'; spot.on = false; spot.first = false }
+      continue
+    }
+    let [tx, ty, big] = [hx, hy, 1]
+    const [sx, sy] = spot.on && !still ? [spot.x, spot.y] : [tx, ty]
+    spot.heat = 0
+    if (cursor && !still) {
+      const d = Math.hypot(cursor.x - hx, cursor.y - hy)
+      if (d < pull) {
+        spot.heat = 1 - d / pull
+        const g = spot === world.at ? 0.45 : spot.heat ** 2 * 0.3
+        tx += (cursor.x - hx) * g
+        ty += (cursor.y - hy) * g
+        big += spot.heat ** 2 * 0.12
+      }
+    }
+    if (spot === world.at) big = 1.5
+    if (!spot.on || still) Object.assign(spot, { x: tx, y: ty, vx: 0, vy: 0, big })
+    else {
+      // Turning carries the icons along. Only the rest is left to the spring.
+      const [cx, cy] = [hx - spot.hx, hy - spot.hy]
+      if (Math.hypot(cx, cy) < 90) { spot.x += cx * 0.92; spot.y += cy * 0.92 }
+      spot.vx += ((tx - spot.x) * 170 - spot.vx * 15) * step
+      spot.vy += ((ty - spot.y) * 170 - spot.vy * 15) * step
+      spot.x += spot.vx * step
+      spot.y += spot.vy * step
+      spot.big += (big - spot.big) * (1 - Math.exp(-step * 14))
+      moved = Math.max(moved, Math.hypot(tx - spot.x, ty - spot.y) > 0.3 ? Math.hypot(spot.vx, spot.vy) : 0)
+    }
+    if (!spot.on) spot.out = undefined
+    Object.assign(spot, { on: true, sx, sy, hx, hy, r: r * spot.big })
+    stage.push(spot)
+  }
+  // Each icon goes to the middle of its cell, so that all cells get a similar size.
+  if (!still) for (const spot of stage) { spot.x += Math.max(-2, Math.min(2, spot.mx * 0.09)); spot.y += Math.max(-2, Math.min(2, spot.my * 0.09)) }
+  for (const spot of stage) { spot.ox = spot.x; spot.oy = spot.y }
+  // No icon covers another one, or the text.
+  for (let round = still ? 12 : 3; round--;) {
+    for (let i = 0; i < stage.length; i++) for (let j = 0; j < i; j++) {
+      const [m, n] = [stage[i], stage[j]]
+      const dx = n.x - m.x, dy = n.y - m.y, room = (m.r + n.r) * 0.98
+      if (Math.abs(dx) >= room || Math.abs(dy) >= room) continue
+      const d = Math.hypot(dx, dy) || 1
+      if (d >= room) continue
+      const k = (room - d) / d / 2
+      m.x -= dx * k; m.y -= dy * k; n.x += dx * k; n.y += dy * k
+    }
+    for (const spot of stage) {
+      const x = spot.x - lean.x, y = spot.y - lean.y, k = edge(Math.atan2(y / b, x / a)), rho = Math.hypot(x / (a * k + spot.r + 8), y / (b * k + spot.r + 8))
+      if (rho < 1) { spot.x = lean.x + x / (rho || 1); spot.y = lean.y + y / (rho || 1) }
+    }
+  }
+
+  // An icon that is held back by others loses that speed. Without this they would tremble.
+  for (const spot of stage) {
+    const dx = spot.x - spot.ox, dy = spot.y - spot.oy, long = Math.hypot(dx, dy)
+    const against = long && Math.min(0, (spot.vx * dx + spot.vy * dy) / long)
+    if (against) { spot.vx -= against * dx / long; spot.vy -= against * dy / long }
+  }
+
+  // One second after the last move all icons come to rest, within one more second.
+  const go = still ? 1 : Math.max(0, Math.min(1, 2 - world.idle / 1000))
+  if (go < 1) for (const spot of stage) {
+    spot.x = spot.sx + (spot.x - spot.sx) * go
+    spot.y = spot.sy + (spot.y - spot.sy) * go
+    spot.vx *= go
+    spot.vy *= go
+  }
+
+  sea.setTransform(world.sharp, 0, 0, world.sharp, w / 2 * world.sharp, h / 2 * world.sharp)
+  sea.clearRect(-w / 2, -h / 2, w, h)
+  const t = world.time
+  // The color behind everything follows the group in front.
+  const front = world.fronts.reduce((best, land) => { const z = seenAt(land.middle).z + (land.kind === sky.kind ? 0.03 : 0); return z > best.z ? { kind: land.kind, z } : best }, { z: -2 }).kind
+  if (world.leads) shift(front)
+  // The shape behind the text takes the color of the icon it speaks about.
+  world.tint += ((world.told ? 1 : 0) - world.tint) * (still ? 1 : 1 - Math.exp(-step * 9))
+  const shape = (more = 0) => blob(lean.x, lean.y, RIM, s => {
+    const k = edge(s) + 0.022 * Math.sin(2 * s + t * 0.9) + 0.02 * Math.sin(3 * s - t * 1.2)
+    return [a * k + more, b * k + more]
+  })
+  for (const spot of stage) { sea.fillStyle = dye(spot); cell(spot, stage) }
+  // The surface fades into the page above and below.
+  sea.globalCompositeOperation = 'destination-in'
+  sea.fillStyle = world.veil
+  sea.fillRect(-w / 2, -h / 2, w, h)
+  sea.globalCompositeOperation = 'destination-out'
+  shape(5)
+  sea.globalCompositeOperation = 'source-over'
+  sea.fillStyle = world.dyes.core
+  shape()
+  if (world.tint > 0.01 && world.hue) {
+    sea.globalAlpha = world.tint
+    sea.fillStyle = world.dyes[world.hue].told
+    shape()
+    sea.globalAlpha = 1
+  }
+  $('core').style.transform = `translate(-50%,-50%) translate(${lean.x.toFixed(2)}px,${lean.y.toFixed(2)}px)`
+  for (const spot of stage) {
+    const [x, y] = [spot.x + spot.mx * 0.6, spot.y + spot.my * 0.6], rim = Math.max(0, Math.min(1, (h / 2 - Math.abs(y)) / VEIL))
+    // Icons outside of the picture only hold the edge of the surface in place.
+    const out = Math.abs(x) > w / 2 + spot.r || rim === 0
+    if (spot.out !== out) spot.el.style.visibility = (spot.out = out) ? 'hidden' : 'visible'
+    if (out) continue
+    const pale = globe.dataset.only && globe.dataset.only !== spot.kind ? 0.3 : 1
+    spot.pale += (pale - spot.pale) * (still ? 1 : 1 - Math.exp(-step * 10))
+    spot.el.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${(spot.r / world.r / 2).toFixed(4)})`
+    spot.el.style.opacity = (rim * rim * (3 - 2 * rim) * spot.pale).toFixed(3)
+  }
+  return moved
+}
+
+// Says in the middle what an icon is, or a group.
+function tell(spot, kind = globe.dataset.only) {
+  clearTimeout(world.soon)
+  world.told = spot ?? kind
+  $('greet').classList.toggle('away', !!world.told)
+  if (world.told) world.hue = spot?.kind ?? kind
+  spin()
+  if (!spot) {
+    const count = kind && bands.find(([name]) => name === kind)[1].length
+    return $('spotted').replaceChildren(...(kind ? [make('h3', { textContent: kind }), make('p', { textContent: `${count} icons. ${globe.dataset.only === kind ? 'Press the dot again to leave the group.' : 'Press the dot to turn to them.'}` })] : []))
+  }
+  const { title, text } = icons[spot.id]
+  const go = make('a', { href: '#icons', textContent: 'Show in the library', onclick: () => {
+    choose(spot.id)
+    addEventListener('hashchange', () => $('field').querySelector(`[data-icon="${spot.id}"]`)?.scrollIntoView({ block: 'center' }), { once: true })
+  } })
+  $('spotted').replaceChildren(make('h3', { textContent: title }), make('p', { textContent: text }), go)
+}
+// Pointing at an icon plays its motion, a press plays the sound too.
+function meet(spot, press) {
+  if (spot === world.at && !press) return
+  world.at = spot
+  clearTimeout(world.soon)
+  spin()
+  if (!spot) return
+  ready(spot.el)
+  // The name waits a moment, so that the way to the link does not change it.
+  press ? tell(spot) : (world.soon = setTimeout(tell, 160, spot))
+  fire(spot.el, spot.id, !press)
+}
+function turnTo(p, duration = 900, low = 0) {
+  // The short way around.
+  const yaw = world.yaw + Math.atan2(Math.sin(-p.round - world.yaw), Math.cos(-p.round - world.yaw))
+  const pitch = Math.max(-1.35, Math.min(1.35, -p.up + low))
+  world.turn = world.tip = 0
+  if (calm.matches) { Object.assign(world, { yaw, pitch, way: null }); return paint() }
+  world.way = { from: [world.yaw, world.pitch], to: [yaw, pitch], start: performance.now(), duration }
+  spin()
+}
+const only = kind => {
+  for (const el of $('lands').querySelectorAll('[data-kind]')) el.setAttribute('aria-pressed', el.dataset.kind === kind)
+  kind ? (globe.dataset.only = kind) : delete globe.dataset.only
+  for (const { el } of world.spots) el.classList.toggle('only', el.dataset.kind === kind)
+  spin()
+}
+$('lands').prepend(...bands.map(([kind]) => {
+  const button = make('button', { type: 'button', ariaLabel: kind, onclick: () => {
+    if (globe.dataset.only === kind) { only(); return tell(null, kind) }
+    buildGlobe()
+    only(kind)
+    tell(null)
+    turnTo(world.spots.find(spot => spot.kind === kind).middle)
+  } }, { kind })
+  button.onfocus = () => tell(null, kind)
+  button.onpointerenter = event => event.pointerType === 'mouse' && tell(null, kind)
+  return button
+}))
+$('lands').onpointerleave = event => event.pointerType === 'mouse' && tell(null)
+
+let last
+function frame(now) {
+  const step = Math.min(50, now - last)
+  last = now
+  const { way } = world
+  let rest = 0
+  if (way) {
+    const t = Math.min(1, (now - way.start) / way.duration)
+    const k = 1 - (1 - t) ** 3
+    world.yaw = way.from[0] + (way.to[0] - way.from[0]) * k
+    world.pitch = way.from[1] + (way.to[1] - way.from[1]) * k
+    if (t === 1) world.way = null
+  } else if (!world.held) {
+    // A push runs out slowly. Then all goes on by itself, unless somebody is looking at something.
+    rest = world.wanted && !world.inside && !globe.dataset.only && document.activeElement !== globe ? 0.0001 : 0
+    world.turn += (rest - world.turn) * (1 - Math.exp(-step / 420))
+    world.tip *= Math.exp(-step / 420)
+    world.yaw += world.turn * step
+    world.pitch = Math.max(-1.35, Math.min(1.35, world.pitch + world.tip * step))
+  }
+  world.idle = way || world.held || Math.abs(world.turn) + Math.abs(world.tip) > 1e-5 ? 0 : world.idle + step
+  const moved = paint(step)
+  const idle = !way && !world.held && !rest && !world.cursor && Math.abs(world.turn) + Math.abs(world.tip) < 1e-6 && moved < 1
+  world.quiet = idle ? (world.quiet ?? 0) + 1 : 0
+  // The icons breathe as long as the visitor did not stop them.
+  if (world.seen && (world.quiet < 30 || (world.wanted && !calm.matches))) requestAnimationFrame(frame)
+  else world.running = false
+}
+function spin() {
+  world.quiet = world.idle = 0
+  if (world.running || !world.seen) return
+  world.running = true
+  last = performance.now()
+  requestAnimationFrame(frame)
+}
+new IntersectionObserver(([hit]) => { if (hit.isIntersecting) buildGlobe() }, { rootMargin: '600px' }).observe(globe)
+new IntersectionObserver(([hit]) => { world.seen = hit.isIntersecting; spin() }).observe(globe)
+new ResizeObserver(measure).observe(globe)
+// In the parts above and below nothing turns. There the color walks through the groups by itself, each time to the next one on the color wheel.
+new IntersectionObserver(([hit]) => (world.leads = hit.intersectionRatio >= 0.35), { threshold: 0.35 }).observe(globe)
+const wheel = ['Interface', 'Arrows', 'Media', 'People', 'Places', 'Shopping', 'Nature', 'Security', 'Work', 'Objects', 'Technology']
+setInterval(() => {
+  if (world.leads || !world.wanted || calm.matches || document.hidden) return
+  shift(wheel[(wheel.indexOf(sky.kind) + 1) % wheel.length])
+}, 4000)
+const recolor = () => { if (world.spots.length) { dyes(); spin() } }
+new MutationObserver(recolor).observe(document.documentElement, { attributeFilter: ['data-theme'] })
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', recolor)
+
+const here = event => { const box = globe.getBoundingClientRect(); return { x: event.clientX - box.left - box.width / 2, y: event.clientY - box.top - box.height / 2 } }
+// The icon whose cell is under the cursor. The one that is held on to keeps a little more room.
+const spotAt = ({ x, y }) => {
+  const [u, v] = [(x - world.lean.x) / world.a, (y - world.lean.y) / world.b]
+  if (Math.hypot(u, v) < edge(Math.atan2(v, u))) return
+  const off = spot => (spot.x - x) ** 2 + (spot.y - y) ** 2 - spot.r ** 2 * (spot === world.at ? 1.15 : 1)
+  return world.stage.reduce((best, spot) => (!best || off(spot) < off(best) ? spot : best), undefined)
+}
+globe.addEventListener('pointerdown', event => {
+  if (event.button || event.target.closest('a, button')) return
+  world.held = { id: event.pointerId, x: event.clientX, y: event.clientY, at: event.timeStamp, moved: false }
+  world.cursor = here(event)
+  poke(world.cursor)
+  world.way = null
+  world.turn = world.tip = 0
+  spin()
+})
+globe.addEventListener('pointermove', event => {
+  const { held } = world
+  if (!held) {
+    if (event.pointerType !== 'mouse') return
+    world.inside = true
+    world.cursor = here(event)
+    // The shape keeps still while somebody points at something on it.
+    world.busy = !!event.target.closest('a, button')
+    const spot = world.busy ? undefined : spotAt(world.cursor)
+    globe.classList.toggle('over', !!spot)
+    spot || !world.at ? spot && meet(spot) : meet(null)
+    return spin()
+  }
+  if (held.id !== event.pointerId) return
+  world.cursor = here(event)
+  const [dx, dy] = [event.clientX - held.x, event.clientY - held.y]
+  if (!held.moved) {
+    if (Math.hypot(dx, dy) < 6) return
+    held.moved = true
+    globe.setPointerCapture(event.pointerId)
+    globe.classList.add('held')
+    meet(null)
+  }
+  // An icon stays under the finger. The far side moves against the turn.
+  const radius = -world.p / 2
+  const time = Math.max(1, event.timeStamp - held.at)
+  world.yaw += dx / radius
+  world.pitch = Math.max(-1.35, Math.min(1.35, world.pitch - dy / radius))
+  // The speed of the last moments, so that it goes on when it is let go.
+  const share = Math.min(1, time / 60)
+  world.turn += (dx / radius / time - world.turn) * share
+  world.tip += (-dy / radius / time - world.tip) * share
+  Object.assign(held, { x: event.clientX, y: event.clientY, at: event.timeStamp })
+})
+function letGo(event) {
+  const { held } = world
+  if (!held || held.id !== event.pointerId) return
+  // Somebody who stops before letting go does not want a push.
+  if (event.timeStamp - held.at > 90) world.turn = world.tip = 0
+  world.held = null
+  globe.classList.remove('held')
+  if (!held.moved && event.type === 'pointerup') { const spot = spotAt(here(event)); if (spot) meet(spot, true) }
+  if (event.pointerType !== 'mouse') world.cursor = null
+  spin()
+}
+globe.addEventListener('pointerup', letGo)
+globe.addEventListener('pointercancel', letGo)
+globe.addEventListener('pointerleave', event => {
+  if (world.held || event.pointerType !== 'mouse') return
+  world.inside = world.busy = false
+  world.cursor = null
+  meet(null)
+  tell(null)
+})
+globe.addEventListener('blur', () => { if (!world.inside) meet(null) })
+globe.addEventListener('keydown', event => {
+  if (event.target !== globe) return
+  const way = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[event.key]
+  if (!way && event.key !== 'Enter' && event.key !== ' ') return
+  event.preventDefault()
+  buildGlobe()
+  const now = world.spots.map(spot => ({ spot, ...seenAt(spot.way) }))
+  const middle = now.reduce((a, b) => (b.z > a.z ? b : a))
+  if (!way) return meet(world.at ?? middle.spot, true)
+  // The closest icon in the direction of the key.
+  const from = world.at ? seenAt(world.at.way) : middle
+  const next = now.filter(p => p.z > 0.2 && p.spot !== world.at).map(p => { const [x, y] = [from.x - p.x, from.y - p.y]; const along = x * way[0] + y * way[1]; return { spot: p.spot, along, off: along + 2 * Math.abs(x * way[1] + y * way[0]) } }).filter(p => p.along > 0.05).sort((a, b) => a.off - b.off)[0]
+  if (!next) return
+  meet(next.spot)
+  // It comes to rest right below the text.
+  turnTo(next.spot.way, 350, 2 * Math.atan(0.3 * world.b / world.p))
+})
+const halt = first => {
+  first ? hold($('halt').firstChild, states.playState[+!world.wanted]()) : play($('halt').firstChild, states.playState[world.wanted ? 0 : 1](), { stay: true, reduced: calm.matches })
+  $('halt').setAttribute('aria-label', world.wanted ? 'Stop the turning' : 'Let the icons turn')
+  $('halt').title = world.wanted ? 'Stop' : 'Turn'
+}
+$('halt').innerHTML = art('playState', 'solid')
+$('halt').onclick = () => { world.wanted = !world.wanted; halt(); spin() }
+halt(true)
+only()
+
 // ---- one press, taken apart
 
 const cast = ['hammer', 'scissors', 'gift', 'clapper', 'balloon']
@@ -880,7 +1415,7 @@ function route() {
   const { hash } = location
   const [library, thanks] = [hash === '#icons', hash === '#credits']
   const home = !library && !thanks
-  $('home').hidden = !home
+  $('home').hidden = $('sky').hidden = !home
   $('library').hidden = !library
   $('end').hidden = library
   $('thanks').hidden = !thanks
