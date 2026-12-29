@@ -36,8 +36,11 @@ await Promise.all([
     say('one sound per press in the bands', (await starts(p)) === 1, await starts(p))
     await p.click('#hero'); await p.waitForTimeout(300)
     say('one sound per press on the stage', (await starts(p)) === 2)
+    await p.click('#take'); const code = await p.evaluate(() => navigator.clipboard.readText().catch(() => ''))
+    say('copy gives the code of the package', /^import \{ \w+Icon \} from 'iconishidd\/react'\r?\n\r?\n<\w+Icon /.test(code), code)
+    await p.selectOption('#pick', 'SVG')
     await p.click('#take'); const markup = await p.evaluate(() => navigator.clipboard.readText().catch(() => ''))
-    say('while the packages are missing, copy gives the drawing', /^<svg xmlns.*<\/svg>$/s.test(markup) && (await p.innerText('#line')) === 'camera-outline.svg', markup.length)
+    say('with SVG chosen, copy gives the drawing', /^<svg xmlns.*<\/svg>$/s.test(markup) && (await p.innerText('#line')) === 'camera-outline.svg', markup.length)
     await p.selectOption('#pick', 'React')
     const eye = '#field [data-icon=eyeState]'
     await p.click(eye); await p.waitForTimeout(1300)
@@ -111,6 +114,8 @@ await Promise.all([
     say('one tab stop in the bands', (await p.locator('#field .tile[tabindex="0"]').count()) === 1)
     const lines = {}
     for (const name of ['React', 'Vue', 'JavaScript', 'React Native', 'Flutter', 'Jetpack Compose']) { await p.selectOption('#pick', name); lines[name] = await p.innerText('#line') }
+    const install = await p.evaluate(() => [...document.querySelectorAll('#platforms button')].map(button => { button.click(); const soon = !document.getElementById('soon').hidden; return [button.textContent.trim(), document.getElementById('code').textContent.startsWith('npm i iconishidd\n'), soon, document.getElementById('takeCode').hidden] }))
+    say('an install command only for what can be installed', install.length === 6 && install.every(([name, command, soon, hidden]) => { const ready = ['React', 'Vue', 'JavaScript'].includes(name); return command === ready && soon === !ready && hidden === !ready }), JSON.stringify(install))
     say('code for six platforms', new Set(Object.values(lines)).size >= 5)
     for (const theme of ['light', 'dark']) {
       await p.evaluate(t => { document.documentElement.dataset.theme = t }, theme)

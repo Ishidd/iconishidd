@@ -83,12 +83,26 @@ Press an icon, drag through its motion, and take the drawing as an SVG.
 
 ## Use it
 
+```sh
+npm install iconishidd
+```
+
+```jsx
+import { BellIcon, sound } from 'iconishidd/react'
+
+sound.on() // sound is off until you turn it on
+
+<button><BellIcon variant="solid" size={24} /> Notifications</button>
+```
+
+The [readme of the package](packages/npm/README.md) shows Vue, plain JavaScript and icons with two states.
+
 | | Today | Planned |
 |---|---|---|
+| Motion and sound | [React, Vue, plain JavaScript](https://www.npmjs.com/package/iconishidd) | React Native, Flutter, Jetpack Compose |
 | Drawings as SVG, three styles | [on the website](https://iconishidd.vercel.app/#icons) | |
-| Motion and sound | | React, Vue, plain JavaScript, React Native, Flutter, Jetpack Compose |
 
-The packages are **not published yet**. If you find one named iconishidd before this line is gone, it is not ours.
+There is no package for the planned ones yet. If you find one named iconishidd, it is not ours.
 
 ## Take part
 

@@ -10,7 +10,7 @@ const make = (tag, props = {}, data = {}) => {
 }
 const wait = ms => new Promise(done => setTimeout(done, ms))
 const icons = Object.fromEntries(ICONS.map(icon => [icon.id, icon]))
-const look = { style: 'outline', ink: '', size: 32, pairs: false, find: '', platform: PUBLISHED ? 'React' : 'SVG', id: 'camera', sound: true }
+const look = { style: 'outline', ink: '', size: 32, pairs: false, find: '', platform: PUBLISHED[0] ?? 'SVG', id: 'camera', sound: true }
 const styles = ['outline', 'solid', 'tonal']
 // The order of the bands. Small groups stand side by side, so that the first screen shows several colors.
 const kindNames = ['Objects', 'Places', 'Nature', 'People', 'Shopping', 'Security', 'Media', 'Arrows', 'Work', 'Technology', 'Interface']
@@ -30,7 +30,7 @@ const buffers = new Map()
 let ctx
 // Browsers allow sound only after a press, so this is called by the first one and not while the page loads.
 const audio = () => (ctx ??= new AudioContext())
-// The server sometimes icons a connection that was idle for some seconds, and the browser then waits on it for a long time.
+// The server sometimes drops a connection that was idle for some seconds, and the browser then waits on it for a long time.
 // Without credentials the browser takes another connection, and that one answers at once.
 // It must not use the cache, or it would wait for the first request of the same file.
 async function grab(key) {
@@ -266,13 +266,13 @@ const kebab = name => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 const lower = name => name[0].toLowerCase() + name.slice(1)
 const cap = text => text[0].toUpperCase() + text.slice(1)
 const platforms = {
-  ...(!PUBLISHED && { SVG: { from: () => '', use: (n, s, z) => svgOf(look.id, s, z) } }),
   React: { get: 'npm i iconishidd', on: "import { sound } from 'iconishidd'\nsound.on()", from: n => `import { ${n}Icon } from 'iconishidd/react'`, use: (n, s, z, two) => `<${n}Icon${two ? ' on={on}' : ''} variant="${s}" size={${z}} />` },
   Vue: { get: 'npm i iconishidd', on: "import { sound } from 'iconishidd'\nsound.on()", from: n => `import { ${n}Icon } from 'iconishidd/vue'`, use: (n, s, z, two) => `<${n}Icon${two ? ' :on="on"' : ''} variant="${s}" :size="${z}" />` },
   JavaScript: { get: 'npm i iconishidd', on: 'sound.on()', from: n => `import { icon, ${lower(n)}Icon, sound } from 'iconishidd'`, use: (n, s, z) => `icon(button, ${lower(n)}Icon, { variant: '${s}', size: ${z} })` },
   'React Native': { get: 'npm i iconishidd react-native-svg react-native-reanimated expo-audio', on: "import { sound } from 'iconishidd/native'\nsound.on()", from: n => `import { ${n}Icon } from 'iconishidd/native/${kebab(n)}'`, use: (n, s, z, two) => `<${n}Icon${two ? ' on={on}' : ''} variant="${s}" size={${z}} />` },
   Flutter: { get: 'flutter pub add iconishidd', on: 'Iconishidd.sound = true;', from: () => "import 'package:iconishidd/iconishidd.dart';", use: (n, s, z, two) => `${n}Icon(${two ? 'on: on, ' : ''}variant: Variant.${s}, size: ${z})` },
   'Jetpack Compose': { get: 'implementation("io.github.ishidd:iconishidd:1.0.0")', on: 'Iconishidd.sound = true', from: n => `import io.github.ishidd.iconishidd.${n}Icon`, use: (n, s, z, two) => `${n}Icon(${two ? 'on = on, ' : ''}variant = Variant.${cap(s)}, size = ${z}.dp)` },
+  SVG: { from: () => '', use: (n, s, z) => svgOf(look.id, s, z) },
 }
 // The plain drawing as a file of its own.
 const svgOf = (id, style, size, color = 'currentColor') => icons[id].art[style].replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" color="${color}" `)
@@ -426,7 +426,8 @@ $('less').onclick = () => resize(-1)
 $('more').onclick = () => resize(1)
 $('find').oninput = event => { look.find = event.target.value; fill() }
 addEventListener('keydown', event => { if (event.key === '/' && !$('library').hidden && !event.target.matches('input[type=search],select')) { event.preventDefault(); $('find').focus() } })
-$('pick').append(...Object.keys(platforms).map(name => new Option(PUBLISHED || name === 'SVG' ? name : `${name}, soon`, name)))
+$('pick').append(...Object.keys(platforms).map(name => new Option(PUBLISHED.includes(name) || name === 'SVG' ? name : `${name}, soon`, name)))
+$('pick').value = look.platform
 $('pick').onchange = event => { look.platform = event.target.value; take() }
 $('take').onclick = () => copy($('take'), `${platforms[look.platform].from(icons[look.id].name)}\n\n${usage()}`.trim())
 $('save').onclick = () => {
@@ -1317,10 +1318,14 @@ $('panel').append(...panel.map(([id, name, first, second, lit]) => {
 // ---- install, questions, credits
 
 let shownCode = 'React'
-const codeOf = name => { const p = platforms[name]; return `${PUBLISHED ? `${p.get}\n\n` : ''}${p.from('Bell')}\n${p.use('Bell', 'solid', 24)}\n\n// once, to turn sound on\n${p.on}` }
-const showCode = name => { shownCode = name; $('code').textContent = codeOf(name) }
-$('soon').hidden = PUBLISHED
-$('ready').hidden = $('takeCode').hidden = !PUBLISHED
+const codeOf = name => { const p = platforms[name]; return `${PUBLISHED.includes(name) ? `${p.get}\n\n` : ''}${p.from('Bell')}\n${p.use('Bell', 'solid', 24)}\n\n// once, to turn sound on\n${p.on}` }
+function showCode(name) {
+  shownCode = name
+  $('code').textContent = codeOf(name)
+  const ready = PUBLISHED.includes(name)
+  $('soon').hidden = ready
+  $('ready').hidden = $('takeCode').hidden = !ready
+}
 choices($('platforms'), Object.keys(platforms).filter(name => name !== 'SVG'), showCode)
 press($('platforms'), 'React')
 showCode('React')
@@ -1330,7 +1335,7 @@ $('asks').innerHTML = [
   ['Is it free?', 'Yes, also in products that you sell. You only have to show one credit line, for example on your about page. It names iconishidd and Solar, and you can copy it on the <a href="#credits">credits page</a>. The icons are under CC BY 4.0, the code under MIT.'],
   ['Will my users hear sounds that they did not ask for?', 'No. Only this website starts with sound. In your app it is off until you turn it on in one line, and an icon only plays when somebody presses it. Give your users a switch as well.'],
   ['What if somebody prefers less motion?', 'The icon then only fades for a moment. The package reads this setting of the device, you do not have to do anything.'],
-  ['How large is it?', 'A drawing with its motion is about 1 kB, a sound about 16 kB. Only the icons that you use end up in your app.'],
+  ['How large is it?', 'A drawing with its motion is about 2 kB, a sound about 13 kB. Only the icons that you use end up in your app.'],
   ['Can I use the drawings without motion?', 'Yes. Each icon can be downloaded as a plain SVG in all three styles.'],
 ].map(([q, a]) => `<div><dt>${q}</dt><dd>${a}</dd></div>`).join('')
 

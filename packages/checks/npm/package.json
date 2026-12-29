@@ -1,0 +1,17 @@
+{
+  "name": "iconishidd-checks",
+  "private": true,
+  "type": "module",
+  "scripts": { "check": "node run.mjs" },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "pngjs": "^7.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^7.0.0",
+    "vite": "^8.0.0",
+    "vue": "^3.5.0"
+  }
+}

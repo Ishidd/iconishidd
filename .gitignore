@@ -3,3 +3,7 @@ lab/.cache/
 lab/index.html
 lab/sources.json
 site/dist/
+packages/npm/dist/
+packages/npm/LICENSE*
+packages/checks/npm/node_modules/
+packages/checks/npm/dist/
