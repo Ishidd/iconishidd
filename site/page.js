@@ -10,7 +10,7 @@ const make = (tag, props = {}, data = {}) => {
 }
 const wait = ms => new Promise(done => setTimeout(done, ms))
 const icons = Object.fromEntries(ICONS.map(icon => [icon.id, icon]))
-const look = { style: 'outline', ink: '', size: 32, pairs: false, find: '', platform: PUBLISHED ? 'React' : 'SVG', id: 'camera', sound: false }
+const look = { style: 'outline', ink: '', size: 32, pairs: false, find: '', platform: PUBLISHED ? 'React' : 'SVG', id: 'camera', sound: true }
 const styles = ['outline', 'solid', 'tonal']
 // The order of the bands. Small groups stand side by side, so that the first screen shows several colors.
 const kindNames = ['Objects', 'Places', 'Nature', 'People', 'Shopping', 'Security', 'Media', 'Arrows', 'Work', 'Technology', 'Interface']
@@ -28,6 +28,8 @@ const art = (id, style = look.style) => icons[id].art[style].replace(/( id="|url
 
 const buffers = new Map()
 let ctx
+// Browsers allow sound only after a press, so this is called by the first one and not while the page loads.
+const audio = () => (ctx ??= new AudioContext())
 // The server sometimes drops a connection that was idle for some seconds, and the browser then waits on it for a long time.
 // Without credentials the browser takes another connection, and that one answers at once.
 // It must not use the cache, or it would wait for the first request of the same file.
@@ -55,7 +57,7 @@ async function fire(holder, id, silent) {
   const back = isBack(svg, id)
   if (states[id]) turned.set(svg, !back)
   const sound = look.sound && !silent && buffer(soundOf(id, back))
-  play(svg, motionOf(id, back), { ...(sound && { ctx, buffer: sound }), stay: id in states, reduced: calm.matches })
+  play(svg, motionOf(id, back), { ...(sound && { ctx: audio(), buffer: sound }), stay: id in states, reduced: calm.matches })
 }
 
 function tile(id, style) {
@@ -203,13 +205,14 @@ soundButton.innerHTML = `${art('volumeState', 'solid')}<span></span>`
 soundButton.setAttribute('aria-label', 'Sound')
 function sound(on, first) {
   look.sound = on
-  if (on) (ctx ??= new AudioContext()).resume()
-  else hush()
+  if (!on) hush()
+  else if (!first) audio().resume()
   const svg = soundButton.querySelector('svg')
   // The icon shows a speaker while sound is on, and a crossed one while it is off.
-  first ? hold(svg, states.volumeState[0]()) : play(svg, states.volumeState[on ? 1 : 0](), { stay: true, reduced: calm.matches })
+  if (!first) play(svg, states.volumeState[on ? 1 : 0](), { stay: true, reduced: calm.matches })
   soundButton.querySelector('span').textContent = on ? 'Sound on' : 'Sound off'
   soundButton.setAttribute('aria-pressed', on)
+  if (first) return
   offer()
   readyAll()
 }
@@ -217,7 +220,7 @@ soundButton.onclick = () => sound(!look.sound)
 // Loads a sound before the press: for all icons on the screen when sound is turned on, later when the pointer or the keyboard reaches one.
 const ready = el => buffer(soundOf(el.dataset.icon, isBack(el.querySelector('svg'), el.dataset.icon))).catch(() => {})
 function readyAll() {
-  if (!look.sound) return
+  if (!look.sound || navigator.connection?.saveData) return
   for (const el of document.querySelectorAll('.tile[data-icon]:not(.empty)')) {
     const { top, bottom, height } = el.getBoundingClientRect()
     if (height && bottom > 0 && top < innerHeight) ready(el)
@@ -490,18 +493,37 @@ $('press').onclick = async () => {
 
 // ---- the beat: five icons with one clear touch, from bright to low
 
-const kits = [['piggy', 'clapper', 'hammer', 'verified', 'gps'], ['bluetooth', 'diploma', 'syringe', 'home', 'chat']]
+// Each row takes one icon of its list. All were picked by measurement: one touch that stands out, and a sound as bright as the row.
+const rows = [
+  ['piggy', 'diploma', 'task', 'branch', 'dashboard', 'wrench', 'puzzle', 'inbox', 'grip', 'undo'],
+  ['clapper', 'syringe', 'bluetooth', 'safe', 'temperature', 'power', 'commit', 'paperclip', 'pullRequest', 'bicycle'],
+  ['hammer', 'home', 'coffee', 'cube', 'cpu', 'keyboard', 'prev', 'clock', 'tap', 'shield'],
+  ['verified', 'pin', 'right', 'server', 'paw', 'balloon', 'boxing', 'fork', 'next', 'briefcase'],
+  ['gps', 'chat', 'speaker', 'car', 'laptop', 'school', 'box', 'bag', 'camera', 'copy'],
+]
 // Never more than two touches at once.
 const beats = [
   ['..x...x...x...x.', '....x.......x...', '.......x......x.', '...........x....', 'x.......x.x.....'],
   ['x.x...x.x...x.x.', '....x.......x..x', '...x......x.....', '.......x........', 'x.....x.x.......'],
   ['..x..x....x..x..', '....x.......x...', '.x.......x......', '.......x.......x', 'x..x....x..x....'],
+  ['..x...x...x...x.', '....x.......x...', '..........x....x', '......x.........', 'x...x...x...x...'],
+  ['x..xx..xx..xx..x', '....x.......x...', '..x...x...x...x.', '.....x.......x..', 'x.......x.......'],
+  ['x..x..x.x..x..x.', '....x.......x...', '.......x.......x', '..x.......x.....', 'x..x..x.........'],
+  ['..x...x...x...x.', '........x.......', '.....x.......x..', '...x.......x....', 'x......x..x.....'],
+  ['.x.x.x.x.x.x.x.x', '....x.......x...', '......x.......x.', '..x.......x.....', 'x.......x.......'],
+  ['x.x.x...........', '.......x.......x', '........x.x.x...', '.....x.......x..', 'x.......x.....x.'],
+  ['.x..x..x..x..x..', '..x..x..x..x..x.', '......x.........', '............x...', 'x..x..x..x..x..x'],
+  ['......x.......x.', '....x.......x...', '..........x.....', '..x.............', 'x.......x..x....'],
+  ['....x...x...x...', '..x.......x.....', '......xx......xx', '...x.......x....', 'x..x.x..x..x.x..'],
 ]
+const another = (list, old) => { const rest = list.filter(x => x !== old); return rest[Math.floor(Math.random() * rest.length)] }
 const STEP = 260
-const beat = { kit: 0, goal: 0, on: false, voices: new Set(), peaks: [] }
+const beat = { kit: rows.map(list => list[0]), goal: 0, begun: false, on: false, voices: new Set(), peaks: [] }
 const cells = () => [...$('board').querySelectorAll('[data-step]')]
 const cellAt = (row, step) => $('board').children[row * 17 + 1 + step]
 const wanted = cell => beats[beat.goal][cell.dataset.row][cell.dataset.step] === 'x'
+// What a visitor has set stays, the pointers do not touch it.
+const theirs = cell => 'mine' in cell.dataset
 const isOn = cell => !cell.classList.contains('empty')
 
 function put(cell, on, still) {
@@ -514,7 +536,7 @@ function put(cell, on, still) {
 }
 // part: how much of the beat is there already. The pointers add the rest.
 function setBoard(part) {
-  $('board').replaceChildren(...kits[beat.kit].flatMap((id, row) => {
+  $('board').replaceChildren(...beat.kit.flatMap((id, row) => {
     const head = tile(id, 'solid')
     head.classList.add('head', 'tint')
     head.setAttribute('aria-label', `Play ${icons[id].title}`)
@@ -554,11 +576,12 @@ async function voice(id, start) {
 }
 async function startBeat() {
   beat.on = true
+  if (look.sound) audio().resume()
   $('beat').lastChild.textContent = 'Stop'
   play($('beat').firstChild, states.playState[0](), { stay: true, reduced: calm.matches })
   offer()
   const run = (beat.run = {})
-  const peaks = await Promise.all(kits[beat.kit].map(peak)).catch(() => {})
+  const peaks = await Promise.all(beat.kit.map(peak)).catch(() => {})
   if (beat.run !== run || !beat.on) return
   if (!peaks) return stopBeat()
   const steps = phone.matches ? 8 : 16
@@ -603,26 +626,30 @@ function stopBeat() {
 $('beat').innerHTML = `${art('playState', 'solid')}<span>Play the beat</span>`
 $('beat').onclick = () => {
   if (beat.on) return stopBeat()
-  // A beat that nobody touched yet is completed first.
-  if (demo.wanted) for (const cell of cells()) if (isOn(cell) !== wanted(cell)) put(cell, wanted(cell))
-  rest()
+  // The first time, the beat is completed before it plays.
+  if (!beat.begun) for (const cell of cells()) if (isOn(cell) !== wanted(cell) && !theirs(cell)) put(cell, wanted(cell))
+  beat.begun = true
   startBeat()
 }
 $('fresh').onclick = () => {
   const on = beat.on
   stopBeat()
-  rest()
-  beat.goal = (beat.goal + 1) % beats.length
-  beat.kit = (beat.kit + 1) % kits.length
+  beat.goal = another(beats.map((_, i) => i), beat.goal)
+  beat.kit = beat.kit.map((id, row) => another(rows[row], id))
+  beat.begun = true
+  beat.full = null
   setBoard(1)
+  readyAll()
   sweep(0)
+  // The pointers begin again, because the steps that they were on their way to are gone.
+  if (demo.on) { demo.on = false; direct() }
   if (on) startBeat()
 }
 $('board').addEventListener('click', event => {
   const el = event.target.closest('.tile')
   if (!el) return
-  rest()
   if (el.dataset.step === undefined) return fire(el, el.dataset.icon)
+  el.dataset.mine = ''
   put(el, !isOn(el))
   if (isOn(el)) fire(el, el.dataset.icon, beat.on)
 })
@@ -645,10 +672,18 @@ const pointers = ['People', 'Technology', 'Media'].map(kind => {
   return { el, box: el.firstChild }
 })
 // A step that is still different from the beat they build. When the beat is complete, they start on the next one.
+// While it plays, a complete beat stays for one round.
+const crowded = cell => cells().filter(el => el.dataset.step === cell.dataset.step && isOn(el)).length > 1
 function target({ x, y }) {
-  const open = () => cells().filter(cell => cell.offsetParent && !demo.taken.has(cell) && isOn(cell) !== wanted(cell))
+  const open = () => cells().filter(cell => cell.offsetParent && !demo.taken.has(cell) && !theirs(cell) && isOn(cell) !== wanted(cell) && (isOn(cell) || !crowded(cell)))
   let list = open()
-  if (!list.length && !demo.taken.size) { beat.goal = (beat.goal + 1) % beats.length; list = open() }
+  if (!list.length && !demo.taken.size) {
+    beat.full ??= performance.now()
+    if (beat.on && performance.now() - beat.full < 16 * STEP) return
+    beat.full = null
+    beat.goal = (beat.goal + 1) % beats.length
+    list = open()
+  }
   const spots = list.map(el => ({ el, x: el.offsetLeft + el.offsetWidth * 0.55, y: el.offsetTop + el.offsetHeight * 0.6 }))
   const near = spots.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y)).slice(0, 5)
   return near[Math.floor(Math.random() * near.length)]
@@ -660,6 +695,8 @@ async function wander(pointer, index) {
   pointer.x ??= $('desk').clientWidth * [0.2, 0.9, 0.55][index]
   pointer.y ??= $('desk').clientHeight * [1.1, 0.9, 1.15][index]
   await wait(index * 700)
+  // One that was here before is seen again at once, also when it has nothing to do yet.
+  if (pointer.known && !gone()) el.classList.add('here')
   while (!gone()) {
     const to = target(pointer)
     if (!to) { await wait(500); continue }
@@ -669,9 +706,11 @@ async function wander(pointer, index) {
     const across = el.animate({ transform: [`translateX(${pointer.x}px)`, `translateX(${to.x}px)`] }, { duration, easing: 'cubic-bezier(.5,0,.15,1)', fill: 'forwards' })
     box.animate({ transform: [`translateY(${pointer.y}px)`, `translateY(${to.y}px)`] }, { duration, easing: 'cubic-bezier(.25,0,.3,1)', fill: 'forwards' })
     el.classList.add('here')
+    pointer.known = true
     await across.finished
     Object.assign(pointer, { x: to.x, y: to.y })
-    if (!gone()) {
+    // Somebody may have been faster.
+    if (!gone() && !theirs(to.el) && isOn(to.el) !== wanted(to.el) && (isOn(to.el) || !crowded(to.el))) {
       to.el.classList.add('picked')
       box.querySelector('svg').animate({ scale: [1, 0.8, 1] }, { duration: 260, easing: 'ease-out' })
       box.querySelector('i').animate([{ opacity: 0.9, scale: 0.2 }, { opacity: 0, scale: 1 }], { duration: 620, easing: ease })
@@ -701,9 +740,7 @@ function direct(first) {
   if (on) pointers.slice(0, phone.matches ? 2 : 3).forEach(wander)
   else for (const { el } of pointers) el.classList.remove('here')
 }
-// Whoever presses something on the board does not need the pointers any more.
-const rest = () => { demo.wanted = false; direct() }
-$('demo').onclick = () => { if (!demo.wanted) stopBeat(); demo.wanted = !demo.wanted; direct() }
+$('demo').onclick = () => { demo.wanted = !demo.wanted; direct() }
 calm.addEventListener('change', direct)
 
 // ---- one press, taken apart
@@ -756,7 +793,7 @@ $('takeCode').onclick = () => copy($('takeCode'), codeOf(shownCode))
 
 $('asks').innerHTML = [
   ['Is it free?', 'Yes, also in products that you sell. You only have to show one credit line, for example on your about page. It names iconishidd and Solar, and you can copy it on the <a href="#credits">credits page</a>. The icons are under CC BY 4.0, the code under MIT.'],
-  ['Will my users hear sounds that they did not ask for?', 'No. Sound is off until you turn it on in one line, and an icon only plays when somebody presses it. Give your users a switch as well.'],
+  ['Will my users hear sounds that they did not ask for?', 'No. Only this website starts with sound. In your app it is off until you turn it on in one line, and an icon only plays when somebody presses it. Give your users a switch as well.'],
   ['What if somebody prefers less motion?', 'The icon then only fades for a moment. The package reads this setting of the device, you do not have to do anything.'],
   ['How large is it?', 'A drawing with its motion is about 1 kB, a sound about 16 kB. Only the icons that you use end up in your app.'],
   ['Can I use the drawings without motion?', 'Yes. Each icon can be downloaded as a plain SVG in all three styles.'],
@@ -848,7 +885,7 @@ function route() {
   $('end').hidden = library
   $('thanks').hidden = !thanks
   for (const [id, here] of [['toIcons', library], ['toCredits', thanks]]) here ? $(id).setAttribute('aria-current', 'page') : $(id).removeAttribute('aria-current')
-  document.title = library ? 'Icons - iconishidd' : thanks ? 'Credits - iconishidd' : 'iconishidd: icons that move and sound'
+  document.title = library ? 'Library - iconishidd' : thanks ? 'Credits - iconishidd' : 'iconishidd: icons that move and sound'
   const part = home && hash.length > 1 && $(hash.slice(1))
   part ? part.scrollIntoView() : scrollTo(0, 0)
   // Waves are drawn to the width that they have, so they need a page that can be seen.
@@ -858,6 +895,7 @@ function route() {
     long.show(long.id ?? cast[0])
     if (!swept) { swept = true; sweep() }
   }
+  readyAll()
 }
 let wide = innerWidth
 addEventListener('resize', () => {
@@ -869,7 +907,7 @@ addEventListener('resize', () => {
 })
 headline()
 setBoard(0.6)
-sound(false, true)
+sound(true, true)
 resize(0)
 fill()
 choose(look.id, true)

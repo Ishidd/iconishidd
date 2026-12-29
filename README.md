@@ -30,7 +30,7 @@ the camera pushes out a photo, the gift opens, the hammer hits a nail.
 - **One press, one small event.** It takes about a second and ends where it began.
 - **The sound belongs to the touch.** It is mixed from real recordings and lands at the moment when something hits.
 - **No two sound the same.** Each icon has a rhythm of its own.
-- **Quiet by default.** No sound until you turn it on, nothing on hover, and only a short fade for people who prefer less motion.
+- **Quiet in your app.** No sound until you turn it on, nothing on hover, and only a short fade for people who prefer less motion.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/press-dark.png">

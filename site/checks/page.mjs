@@ -22,16 +22,16 @@ await Promise.all([
     const p = await open()
     let asked = 0
     // The first request never gets an answer, like on a connection that the server has dropped.
-    await p.route('**/sounds/rocket.mp3', route => (++asked > 1 ? route.continue() : undefined))
-    await p.evaluate(() => scrollTo(0, 3000)); await p.click('.sound'); await p.waitForTimeout(300)
-    await p.click('#field [data-icon=rocket]'); await p.waitForTimeout(1200)
+    await p.route('**/sounds/gear.mp3', route => (++asked > 1 ? route.continue() : undefined))
+    await p.click('#field [data-icon=gear]'); await p.waitForTimeout(1200)
     say('a sound that gets no answer is asked for again', asked === 2 && (await starts(p)) === 1, `asked ${asked} times, ${await starts(p)} sounds`)
     say('no errors, lost connection', !p.err.length, p.err.join())
   })(),
   (async () => {
     const p = await open({ permissions: ['clipboard-read', 'clipboard-write'] })
-    await p.click('#field [data-icon=camera]'); await p.waitForTimeout(400)
-    say('silent before sound is on', (await starts(p)) === 0)
+    say('sound is on from the start, but nothing plays before a press', (await p.innerText('.sound')) === 'Sound on' && (await starts(p)) === 0)
+    await p.click('.sound'); await p.click('#field [data-icon=camera]'); await p.waitForTimeout(400)
+    say('silent when sound is turned off', (await p.innerText('.sound')) === 'Sound off' && (await starts(p)) === 0)
     await p.click('.sound'); await p.click('#field [data-icon=camera]'); await p.waitForTimeout(500)
     say('one sound per press in the bands', (await starts(p)) === 1, await starts(p))
     await p.click('#hero'); await p.waitForTimeout(300)

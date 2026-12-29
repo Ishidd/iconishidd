@@ -38,7 +38,7 @@ const spread = times => { const first = times[0]; const off = times.map(t => { c
 await Promise.all([
   (async () => {
     const p = await open()
-    await p.click('.sound'); await p.click('#beat')
+    await p.click('#demo'); await p.click('#beat')
     const cells = await filled(p)
     await p.waitForTimeout(1000)
     // Where the pictures are: the start of each motion plus the loudest moment of its sound.
@@ -88,17 +88,39 @@ await Promise.all([
   })(),
   (async () => {
     const p = await open()
+    // Twelve beats, one after the other, with the pointers working on them while they play.
+    await p.waitForTimeout(3000)
+    let worst = 0, most = 0, few = 99, kits = new Set()
+    for (let i = 0; i < 6; i++) {
+      await p.click(i ? '#fresh' : '#beat'); await p.waitForTimeout(700)
+      const from = await starts(p); await p.waitForTimeout(4300)
+      const times = (await p.evaluate(() => starts)).slice(from)
+      kits.add(await p.locator('.board .head').evaluateAll(all => all.map(el => el.dataset.icon).join()))
+      worst = Math.max(worst, spread(times)); few = Math.min(few, times.length)
+      most = Math.max(most, ...times.map(t => times.filter(u => Math.abs(u - t) < 60).length))
+    }
+    say('new beats stay steady while the pointers change them', worst < 10 && few > 6 && most <= 2, `${worst.toFixed(1)} ms apart at most, at least ${few} touches, never more than ${most} at once`)
+    say('each new beat brings other icons', kits.size === 6)
+    await p.waitForTimeout(6000)
+    say('the pointers are still there', (await here(p)) === 3, await here(p))
+    say('no errors, new beats', !p.err.length, p.err.join())
+  })(),
+  (async () => {
+    const p = await open()
     await p.waitForTimeout(8500)
     say('three pointers build the beat', (await picks(p)) >= 4 && (await here(p)) === 3, await picks(p))
-    await p.click('.sound'); await p.waitForTimeout(2500); say('pointers are silent although sound is on', (await starts(p)) === 0)
+    await p.waitForTimeout(2500); say('pointers are silent although sound is on', (await starts(p)) === 0)
     await p.click('#demo'); await p.waitForTimeout(600); const a = await picks(p); await p.waitForTimeout(3000)
     say('pause stops them', (await picks(p)) === a && (await here(p)) === 0, await p.innerText('#demo'))
     for (let i = 0; i < 5; i++) await p.click('#demo')
     await p.waitForTimeout(3500); say('quick presses leave three pointers', (await here(p)) === 3 && (await picks(p)) > a)
     await p.evaluate(() => scrollTo(0, 1500)); await p.waitForTimeout(1500); const c = await picks(p); await p.waitForTimeout(2500)
     say('they rest when out of sight', (await picks(p)) === c)
-    await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(700); await p.click('.board .head'); await p.waitForTimeout(500)
-    say('a press on the board stops them and sounds', (await here(p)) === 0 && (await starts(p)) === 1)
+    await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(1800); await p.click('.board .head'); await p.waitForTimeout(500)
+    say('a press on the board sounds, and the pointers stay', (await here(p)) === 3 && (await starts(p)) === 1, `${await here(p)} pointers, ${await starts(p)} sounds`)
+    const mine = '[data-row="3"][data-step="1"]'
+    await p.click(mine); await p.waitForTimeout(6000)
+    say('they leave alone what a visitor has set', !(await p.locator(mine).getAttribute('class')).includes('empty'))
     say('no errors, pointers', !p.err.length, p.err.join())
   })(),
   (async () => {
@@ -148,7 +170,7 @@ await Promise.all([
   (async () => {
     const p = await open({ viewport: { width: 390, height: 844 }, hasTouch: true })
     await p.waitForTimeout(6500); say('phone: two pointers, only on visible steps', (await here(p)) === 2 && (await picks(p)) > 0, await picks(p))
-    await p.click('#beat'); await p.waitForTimeout(400)
+    await p.click('.sound'); await p.click('#beat'); await p.waitForTimeout(400)
     say('phone: without sound the beat offers to turn it on', await p.isVisible('#loud'))
     await p.click('#loud'); await p.waitForTimeout(2600); const times = await p.evaluate(() => starts)
     say('phone: eight steps on the beat', times.length > 3 && spread(times) < 10, `${times.length} sounds, ${spread(times).toFixed(1)} ms`)
