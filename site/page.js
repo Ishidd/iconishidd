@@ -858,11 +858,11 @@ function middleOf(spot, shape) {
   return Math.abs(area) < 1 ? [0, 0] : [sx / area / 3, sy / area / 3]
 }
 function cell(spot, all) {
-  const far = spot.r * 2.4
+  const far = spot.r * 3.4
   let shape = [[-far, -far], [far, -far], [far, far], [-far, far]]
   for (const other of all) {
     const dx = other.x - spot.x, dy = other.y - spot.y, d = Math.hypot(dx, dy)
-    if (other === spot || !d || d > far * 2) continue
+    if (other === spot || !d || d > spot.r * 5) continue
     const [nx, ny] = [dx / d, dy / d], limit = (d + (spot.r ** 2 - other.r ** 2) / d) / 2 - 1.5
     shape = clip(shape, nx, ny, limit)
     if (shape.length < 3) return

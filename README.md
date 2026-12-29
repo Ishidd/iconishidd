@@ -57,7 +57,20 @@ One press there, the next press back. Each way has its own motion and its own so
 
 ## The website
 
-Look through 11 groups, press an icon, drag through its motion, and take the drawing as an SVG.
+**Look around.** All 264 icons lie around you as one soft surface.
+Drag to turn, point at an icon to see it move, press it to hear it.
+
+<p>
+<a href="https://iconishidd.vercel.app/#world">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/around-dark.png">
+  <img src="assets/readme/around-light.png" width="100%" alt="Icons in soft cells of many colors fill the picture edge to edge. In the middle is a round shape with the words Look around and a dot for each group.">
+</picture>
+</a>
+</p>
+
+**Or search.** The library has 11 groups.
+Press an icon, drag through its motion, and take the drawing as an SVG.
 
 <p>
 <a href="https://iconishidd.vercel.app/#icons">

@@ -99,8 +99,13 @@ const shots = Object.keys(themes).map(async theme => {
   await p.waitForSelector('#strip svg'); await p.waitForTimeout(600)
   await p.screenshot({ path: file(`icons-${theme}.png`).pathname.slice(1) })
   await p.evaluate(() => (location.hash = '')); await p.waitForSelector('#long .track svg'); await p.waitForTimeout(600)
-  if (theme === 'dark') await p.addStyleTag({ content: ':root{--page:#0d1117!important}' }) // the page color of GitHub
+  // The pictures stand on the page of GitHub, so the color behind the website goes away.
+  await p.addStyleTag({ content: `#sky{display:none!important}#home{--tile:${themes[theme].tile}!important}.bar{visibility:hidden}${theme === 'dark' ? ':root{--page:#0d1117!important}' : ''}` })
   await p.locator('#long').screenshot({ path: file(`press-${theme}.png`).pathname.slice(1) })
+  await p.locator('#globe').scrollIntoViewIfNeeded(); await p.waitForSelector('.spot svg', { state: 'attached' })
+  // A new size makes the page read its colors again.
+  await p.setViewportSize({ width: 1200, height: 740 }); await p.evaluate(() => scrollTo(0, document.getElementById('globe').getBoundingClientRect().top + scrollY - 40)); await p.waitForTimeout(700)
+  await p.locator('#globe').screenshot({ path: file(`around-${theme}.png`).pathname.slice(1) })
 })
 const share = async () => {
   const p = await (await browser.newContext({ viewport: { width: 1200, height: 630 } })).newPage()
