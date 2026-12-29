@@ -1,22 +1,86 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<div align="center">
+
+<a href="https://iconishidd.vercel.app"><img src="assets/icon.svg" width="72" height="72" alt=""></a>
 
 # iconishidd
 
-264 animated icons with sound.
-Press one, and it does its job once: the bell rings, the lock closes, the camera takes a picture.
+**264 free icons that move and make a sound.**<br>
+Press the bell. It rings.
 
-- Three styles: outline, solid and tonal.
-- 45 icons have two states, for example lock and unlock.
-- Motion and sound meet at the moment of the touch.
-- Sound is off until you turn it on.
-- With "reduce motion" on the device, nothing moves around.
+[**Open the website**](https://iconishidd.vercel.app) &nbsp;·&nbsp; [All icons](https://iconishidd.vercel.app/#icons) &nbsp;·&nbsp; [Ask for an icon](https://iconishidd.vercel.app/#contribute) &nbsp;·&nbsp; [Sponsor](https://github.com/sponsors/Ishidd)
 
-## Status
+<a href="https://iconishidd.vercel.app"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/beat-dark.svg">
+  <img src="assets/readme/beat-light.svg" width="100%" alt="A board of icons. A needle runs over it, and each icon moves at the moment when the needle reaches it.">
+</picture></a>
 
-The icons are finished. The packages are not published yet.
-Planned: React, Vue, plain JavaScript, React Native, Flutter and Jetpack Compose.
+<sub>Every icon touches something at a known moment, so the icons can keep a beat. On the website you can build your own and hear it.</sub>
 
-## Look at the icons
+</div>
+
+## What it is
+
+Most animated icons wiggle. These do their job, once:
+the camera pushes out a photo, the gift opens, the hammer hits a nail.
+
+- **One press, one small event.** It takes about a second and ends where it began.
+- **The sound belongs to the touch.** It is mixed from real recordings and lands at the moment when something hits.
+- **No two sound the same.** Each icon has a rhythm of its own.
+- **Quiet by default.** No sound until you turn it on, nothing on hover, and only a short fade for people who prefer less motion.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/press-dark.png">
+  <img src="assets/readme/press-light.png" width="100%" alt="Nine moments of a hammer that hits a nail, above the wave of its sound. The loudest point of the wave is at the touch.">
+</picture>
+
+## One drawing, three styles
+
+All three share one motion and one sound.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/styles-dark.svg">
+  <img src="assets/readme/styles-light.svg" width="100%" alt="Camera, gift, rocket and umbrella in outline, solid and tonal.">
+</picture>
+
+## 45 icons remember
+
+One press there, the next press back. Each way has its own motion and its own sound.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/states-dark.svg">
+  <img src="assets/readme/states-light.svg" width="100%" alt="Lamp, lock, Wi-Fi, play, heart, bell, theme and volume change between two states.">
+</picture>
+
+## The website
+
+Look through 11 groups, press an icon, drag through its motion, and take the drawing as an SVG.
+
+<a href="https://iconishidd.vercel.app/#icons"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/icons-dark.png">
+  <img src="assets/readme/icons-light.png" width="100%" alt="The icons page of the website: groups of icons in different colors, and a large camera with its sound wave.">
+</picture></a>
+
+## Use it
+
+| | Today | Planned |
+|---|---|---|
+| Drawings as SVG, three styles | [on the website](https://iconishidd.vercel.app/#icons) | |
+| Motion and sound | | React, Vue, plain JavaScript, React Native, Flutter, Jetpack Compose |
+
+The packages are **not published yet**. If you find one named iconishidd before this line is gone, it is not ours.
+
+## Take part
+
+| | |
+|---|---|
+| **Ask** | [Type the name of an icon](https://iconishidd.vercel.app/#contribute). If it is missing, open a request, and others vote for it. |
+| **Build** | You send the drawing and its motion, we add the sound. The [guide](CONTRIBUTING.md) shows how. |
+| **Sponsor** | The icons stay free. A [donation](https://github.com/sponsors/Ishidd) helps to make more of them. |
+
+<details>
+<summary>Run it on your computer</summary>
+
+<br>
 
 You need Node 22 or newer.
 
@@ -28,24 +92,15 @@ npm run build
 Then open `lab/index.html`.
 This build is silent, because the recordings are not part of this repository.
 
-## Take part
+</details>
 
-- [Ask for an icon](https://github.com/Ishidd/iconishidd/issues/new?template=icon-request.yml)
-- [Build an icon](CONTRIBUTING.md)
-- [Sponsor on GitHub](https://github.com/sponsors/Ishidd)
+## Credit and licenses
 
-## Contributors
+If you use the icons, show this line once, for example on your about page:
 
-- [Ishidd](https://github.com/Ishidd): idea, direction, and the ear that approved every sound
-- [Claude](https://claude.com/claude-code) by Anthropic: motions, sound mixing, website and code
+> Icons by [iconishidd](https://iconishidd.vercel.app), based on [Solar](https://github.com/480-Design/Solar-Icon-Set) by 480 Design, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
-## Licenses
+The code is [MIT](LICENSE). The icons are [CC BY 4.0](LICENSE-ICONS), also for products that you sell.
+The sounds are mixed from CC0 recordings. Notices of others are in [LICENSE-THIRD-PARTY](LICENSE-THIRD-PARTY).
 
-The code is [MIT](LICENSE). The icons are [CC BY 4.0](LICENSE-ICONS), based on [Solar](https://github.com/480-Design/Solar-Icon-Set) by 480 Design.
-Notices of others are in [LICENSE-THIRD-PARTY](LICENSE-THIRD-PARTY).
-
-If you use the icons, show this line once, for example on an about page:
-
-> Icons by [iconishidd](https://github.com/Ishidd/iconishidd), based on [Solar](https://github.com/480-Design/Solar-Icon-Set) by 480 Design, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-
-The sounds are mixed from CC0 recordings.
+Made by [Ishidd](https://github.com/Ishidd), who approved every motion and every sound, with [Claude](https://claude.com/claude-code) by Anthropic, who built the motions, the sound mix and the website.

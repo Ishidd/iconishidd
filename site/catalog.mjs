@@ -15,8 +15,10 @@ const kinds = {
   Objects: 'scissors trophy balloon dumbbell medal bulb wrench hammer coffee chef gamepad crown basketball boxing puzzle',
 }
 
-// The web address of the website. It goes into the credit line, the readmes and the pages of the packages. Empty until the website is online.
-export const address = ''
+// The web address of the website. It goes into the credit line, the readmes and the pages of the packages.
+export const address = 'https://iconishidd.vercel.app'
+// Turn this on when the packages can be installed. Before, the website shows no install command, because somebody else could take the name.
+export const published = false
 // The public repository.
 export const repo = 'https://github.com/Ishidd/iconishidd'
 // The page for donations. The website shows it as soon as it is filled in.

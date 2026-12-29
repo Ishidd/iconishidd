@@ -1,7 +1,8 @@
 // node site/checks/effects.mjs: the beat, the pointers, the text swap, scroll reveal and circular reveal. Pages run side by side.
 import { chromium } from 'playwright-core'
+import { serve } from './serve.mjs'
 const b = await chromium.launch({ channel: 'chrome' })
-const url = new URL('../dist/index.html', import.meta.url).href
+const { url, close } = await serve()
 let bad = 0
 const say = (name, ok, more = '') => { bad += !ok; console.log(ok ? 'ok  ' : 'FAIL', name, more) }
 async function open(options = {}, hash = '') {
@@ -61,7 +62,7 @@ await Promise.all([
       return Promise.all(found.map(async ([key, start]) => {
         const [row, step] = key.split(' ')
         const id = document.querySelector(`[data-row="${row}"][data-step="${step}"]`).dataset.icon
-        const bytes = await (await fetch(`data:audio/mpeg;base64,${SOUNDS[id]}`)).arrayBuffer()
+        const bytes = await (await fetch(`sounds/${id}.mp3`)).arrayBuffer()
         const x = (loud[id] ??= (await new OfflineAudioContext(1, 1, 48000).decodeAudioData(bytes)).getChannelData(0))
         let [at, top] = [0, 0]
         for (let i = 0; i < x.length; i += 240) { let sum = 0; for (let k = i; k < Math.min(i + 240, x.length); k++) sum += x[k] ** 2; if (sum > top) [at, top] = [i, sum] }
@@ -155,4 +156,4 @@ await Promise.all([
   })(),
 ])
 console.log(bad ? `${bad} problems` : 'No problems')
-await b.close()
+await b.close(); close()

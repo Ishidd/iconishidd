@@ -1,7 +1,8 @@
 // node site/checks/page.mjs: does the website do what it says? Runs in the installed Chrome.
 import { chromium } from 'playwright-core'
+import { serve } from './serve.mjs'
 const b = await chromium.launch({ channel: 'chrome' })
-const url = new URL('../dist/index.html', import.meta.url).href
+const { url, close } = await serve()
 let bad = 0
 const say = (name, ok, more = '') => { bad += !ok; console.log(ok ? 'ok  ' : 'FAIL', name, more) }
 async function open(options = {}, hash = '#icons') {
@@ -19,12 +20,25 @@ const count = p => p.locator('#field .tile').count()
 await Promise.all([
   (async () => {
     const p = await open()
+    let asked = 0
+    // The first request never gets an answer, like on a connection that the server has dropped.
+    await p.route('**/sounds/rocket.mp3', route => (++asked > 1 ? route.continue() : undefined))
+    await p.evaluate(() => scrollTo(0, 3000)); await p.click('.sound'); await p.waitForTimeout(300)
+    await p.click('#field [data-icon=rocket]'); await p.waitForTimeout(1200)
+    say('a sound that gets no answer is asked for again', asked === 2 && (await starts(p)) === 1, `asked ${asked} times, ${await starts(p)} sounds`)
+    say('no errors, lost connection', !p.err.length, p.err.join())
+  })(),
+  (async () => {
+    const p = await open({ permissions: ['clipboard-read', 'clipboard-write'] })
     await p.click('#field [data-icon=camera]'); await p.waitForTimeout(400)
     say('silent before sound is on', (await starts(p)) === 0)
     await p.click('.sound'); await p.click('#field [data-icon=camera]'); await p.waitForTimeout(500)
     say('one sound per press in the bands', (await starts(p)) === 1, await starts(p))
     await p.click('#hero'); await p.waitForTimeout(300)
     say('one sound per press on the stage', (await starts(p)) === 2)
+    await p.click('#take'); const markup = await p.evaluate(() => navigator.clipboard.readText().catch(() => ''))
+    say('while the packages are missing, copy gives the drawing', /^<svg xmlns.*<\/svg>$/s.test(markup) && (await p.innerText('#line')) === 'camera-outline.svg', markup.length)
+    await p.selectOption('#pick', 'React')
     const eye = '#field [data-icon=eyeState]'
     await p.click(eye); await p.waitForTimeout(1300)
     const a = await p.innerText('.facts')
@@ -51,8 +65,8 @@ await Promise.all([
     const line = await p.evaluate(() => navigator.clipboard.readText())
     say('the credit line can be copied and names iconishidd and Solar', /^Icons by iconishidd.*Solar by 480 Design.*CC BY 4\.0/.test(line), line)
     const hosts = new Set((await p.content()).match(/https?:\/\/[\w.-]+/g).map(url => new URL(url).host))
-    const strange = [...hosts].filter(host => !['github.com', 'creativecommons.org', 'www.w3.org'].includes(host))
-    say('links only to GitHub, Creative Commons and W3C', !strange.length, strange.join(' '))
+    const strange = [...hosts].filter(host => !['github.com', 'creativecommons.org', 'www.w3.org', 'iconishidd.vercel.app'].includes(host))
+    say('links only to itself, GitHub, Creative Commons and W3C', !strange.length, strange.join(' '))
     await p.click('#end a[href="#questions"]'); await p.waitForTimeout(900)
     say('the footer leads back to the questions', (await p.isVisible('#questions')) && !(await p.isVisible('#credit')) && (await p.evaluate(() => Math.abs(document.getElementById('questions').getBoundingClientRect().top))) < 160)
     say('no errors, credit', !p.err.length, p.err.join())
@@ -140,4 +154,4 @@ for (const sizes of [[[1280, 800], [1024, 768]], [[860, 900], [390, 844]], [[360
   }))
 }
 console.log(bad ? `${bad} problems` : 'No problems')
-await b.close()
+await b.close(); close()

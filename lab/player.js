@@ -80,6 +80,7 @@ function sing(ctx, buffer, start) {
 }
 
 // Leave out ctx and buffer for a silent motion, for example when sound is off.
+// buffer: the sound, or a promise of it. A sound that is late joins in the middle.
 // stay: keep the last pose, for icons with two states.
 export function play(svg, motion, { ctx, buffer, flash, reduced = false, stay = false } = {}) {
   const old = live.get(svg)
@@ -107,8 +108,9 @@ export function play(svg, motion, { ctx, buffer, flash, reduced = false, stay = 
   const state = { animations, start }
   live.set(svg, state)
   if (ctx && buffer) {
-    const join = () => {
-      if (live.get(svg) === state && ctx.state === 'running' && !document.hidden) state.hush = sing(ctx, buffer, start)
+    const join = async () => {
+      const sound = await Promise.resolve(buffer).catch(() => {})
+      if (sound && live.get(svg) === state && ctx.state === 'running' && !document.hidden) state.hush = sing(ctx, sound, start)
     }
     // Just after waking up, the audio clock is up to 50 ms wrong until it starts moving. Wait for that, but not for long.
     const clock = () => ctx.getOutputTimestamp?.().contextTime ?? 0

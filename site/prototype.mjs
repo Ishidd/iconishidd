@@ -1,6 +1,6 @@
-// node site/prototype.mjs: writes site/dist/index.html, one file with everything in it. Needs lab/index.html and the sounds of site/sounds.mjs.
+// node site/prototype.mjs: writes the website into site/dist: one page and one file per sound. Needs lab/index.html and the sounds of site/sounds.mjs.
 import fs from 'node:fs'
-import { address, catalog, donate, repo } from './catalog.mjs'
+import { address, catalog, donate, published, repo } from './catalog.mjs'
 
 const at = path => new URL(path, import.meta.url)
 const read = path => fs.readFileSync(at(path), 'utf8')
@@ -14,7 +14,6 @@ const icons = catalog.map(icon => {
   const words = [icon.title, icon.name, icon.id, icon.kind, icon.text, solar[icon.id] ?? ''].join(' ').toLowerCase()
   return { ...icon, art, words }
 })
-const sounds = Object.fromEntries(fs.readdirSync(at('../lab/.cache/mp3')).map(name => [name.slice(0, -4), fs.readFileSync(at(`../lab/.cache/mp3/${name}`)).toString('base64')]))
 
 const module = path => read(path).replace(/^export /gm, '').replace(/^import .*$/gm, '')
 // The lab keeps its own scope, because it uses some of the same names as the page.
@@ -25,8 +24,16 @@ const json = value => JSON.stringify(value).replaceAll('<', '\\u003c')
 const html = read('page.html')
   .replace('/*FONT*/', () => `data:font/woff2;base64,${fs.readFileSync(at('figtree.woff2')).toString('base64')}`)
   .replaceAll('<!--MARK-->', () => mark)
-  .replace('/*DATA*/', () => `const ADDRESS = ${json(address)}\nconst REPO = ${json(repo)}\nconst DONATE = ${json(donate)}\nconst ICONS = ${json(icons)}\nconst SOUNDS = ${json(sounds)}`)
+  .replaceAll('/*ADDRESS*/', () => address)
+  .replace('/*ICON*/', () => `data:image/svg+xml,${encodeURIComponent(mark.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))}`)
+  .replace('/*DATA*/', () => `const ADDRESS = ${json(address)}\nconst REPO = ${json(repo)}\nconst DONATE = ${json(donate)}\nconst ICONS = ${json(icons)}\nconst PUBLISHED = ${json(published)}`)
   .replace('/*SCRIPT*/', () => script)
-fs.mkdirSync(at('dist'), { recursive: true })
+// Everything in dist is written by this script, so old sounds go first.
+fs.rmSync(at('dist'), { recursive: true, force: true })
+fs.mkdirSync(at('dist/sounds'), { recursive: true })
+const sounds = catalog.flatMap(({ id, two }) => (two ? [id, `${id}.back`] : [id]))
+for (const name of sounds) fs.copyFileSync(at(`../lab/.cache/mp3/${name}.mp3`), at(`dist/sounds/${name}.mp3`))
+// The picture for links in chats. site/readme.mjs draws it.
+if (fs.existsSync(at('../assets/readme/share.png'))) fs.copyFileSync(at('../assets/readme/share.png'), at('dist/share.png'))
 fs.writeFileSync(at('dist/index.html'), html)
-console.log(`site/dist/index.html ${(html.length / 1e6).toFixed(1)} MB, ${icons.length} icons, ${Object.keys(sounds).length} sounds`)
+console.log(`site/dist/index.html ${(html.length / 1e6).toFixed(1)} MB, ${icons.length} icons, ${sounds.length} sounds`)

@@ -10,7 +10,7 @@ const make = (tag, props = {}, data = {}) => {
 }
 const wait = ms => new Promise(done => setTimeout(done, ms))
 const icons = Object.fromEntries(ICONS.map(icon => [icon.id, icon]))
-const look = { style: 'outline', ink: '', size: 32, pairs: false, find: '', platform: 'React', id: 'camera', sound: false }
+const look = { style: 'outline', ink: '', size: 32, pairs: false, find: '', platform: PUBLISHED ? 'React' : 'SVG', id: 'camera', sound: false }
 const styles = ['outline', 'solid', 'tonal']
 // The order of the bands. Small groups stand side by side, so that the first screen shows several colors.
 const kindNames = ['Objects', 'Places', 'Nature', 'People', 'Shopping', 'Security', 'Media', 'Arrows', 'Work', 'Technology', 'Interface']
@@ -28,8 +28,21 @@ const art = (id, style = look.style) => icons[id].art[style].replace(/( id="|url
 
 const buffers = new Map()
 let ctx
+// The server sometimes drops a connection that was idle for some seconds, and the browser then waits on it for a long time.
+// Without credentials the browser takes another connection, and that one answers at once.
+// It must not use the cache, or it would wait for the first request of the same file.
+async function grab(key) {
+  const ask = more => fetch(`sounds/${key}.mp3`, more).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${key} answered ${r.status}`))))
+  const first = ask()
+  return (await Promise.race([first.catch(() => {}), wait(400)])) ?? Promise.any([first, ask({ credentials: 'omit', cache: 'no-store' })])
+}
 const buffer = key => {
-  if (!buffers.has(key)) buffers.set(key, fetch(`data:audio/mpeg;base64,${SOUNDS[key]}`).then(r => r.arrayBuffer()).then(bytes => new OfflineAudioContext(1, 1, 48000).decodeAudioData(bytes)))
+  if (!buffers.has(key)) {
+    const sound = grab(key).then(bytes => new OfflineAudioContext(1, 1, 48000).decodeAudioData(bytes))
+    // A sound that could not be loaded is tried again the next time.
+    sound.catch(() => buffers.delete(key))
+    buffers.set(key, sound)
+  }
   return buffers.get(key)
 }
 
@@ -41,7 +54,7 @@ async function fire(holder, id, silent) {
   const svg = holder.querySelector('svg')
   const back = isBack(svg, id)
   if (states[id]) turned.set(svg, !back)
-  const sound = look.sound && !silent && (await buffer(soundOf(id, back)))
+  const sound = look.sound && !silent && buffer(soundOf(id, back))
   play(svg, motionOf(id, back), { ...(sound && { ctx, buffer: sound }), stay: id in states, reduced: calm.matches })
 }
 
@@ -198,8 +211,23 @@ function sound(on, first) {
   soundButton.querySelector('span').textContent = on ? 'Sound on' : 'Sound off'
   soundButton.setAttribute('aria-pressed', on)
   offer()
+  readyAll()
 }
 soundButton.onclick = () => sound(!look.sound)
+// Loads a sound before the press: for all icons on the screen when sound is turned on, later when the pointer or the keyboard reaches one.
+const ready = el => buffer(soundOf(el.dataset.icon, isBack(el.querySelector('svg'), el.dataset.icon))).catch(() => {})
+function readyAll() {
+  if (!look.sound) return
+  for (const el of document.querySelectorAll('.tile[data-icon]:not(.empty)')) {
+    const { top, bottom, height } = el.getBoundingClientRect()
+    if (height && bottom > 0 && top < innerHeight) ready(el)
+  }
+}
+addEventListener('scrollend', readyAll)
+for (const type of ['pointerover', 'focusin']) addEventListener(type, event => {
+  const el = look.sound && event.target.closest?.('.tile[data-icon]:not(.empty)')
+  if (el) ready(el)
+})
 
 const themeButton = document.querySelector('.theme')
 themeButton.innerHTML = art('themeState', 'outline')
@@ -235,6 +263,7 @@ const kebab = name => name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
 const lower = name => name[0].toLowerCase() + name.slice(1)
 const cap = text => text[0].toUpperCase() + text.slice(1)
 const platforms = {
+  ...(!PUBLISHED && { SVG: { from: () => '', use: (n, s, z) => svgOf(look.id, s, z) } }),
   React: { get: 'npm i iconishidd', on: "import { sound } from 'iconishidd'\nsound.on()", from: n => `import { ${n}Icon } from 'iconishidd/react'`, use: (n, s, z, two) => `<${n}Icon${two ? ' on={on}' : ''} variant="${s}" size={${z}} />` },
   Vue: { get: 'npm i iconishidd', on: "import { sound } from 'iconishidd'\nsound.on()", from: n => `import { ${n}Icon } from 'iconishidd/vue'`, use: (n, s, z, two) => `<${n}Icon${two ? ' :on="on"' : ''} variant="${s}" :size="${z}" />` },
   JavaScript: { get: 'npm i iconishidd', on: 'sound.on()', from: n => `import { icon, ${lower(n)}Icon, sound } from 'iconishidd'`, use: (n, s, z) => `icon(button, ${lower(n)}Icon, { variant: '${s}', size: ${z} })` },
@@ -242,6 +271,8 @@ const platforms = {
   Flutter: { get: 'flutter pub add iconishidd', on: 'Iconishidd.sound = true;', from: () => "import 'package:iconishidd/iconishidd.dart';", use: (n, s, z, two) => `${n}Icon(${two ? 'on: on, ' : ''}variant: Variant.${s}, size: ${z})` },
   'Jetpack Compose': { get: 'implementation("io.github.ishidd:iconishidd:1.0.0")', on: 'Iconishidd.sound = true', from: n => `import io.github.ishidd.iconishidd.${n}Icon`, use: (n, s, z, two) => `${n}Icon(${two ? 'on = on, ' : ''}variant = Variant.${cap(s)}, size = ${z}.dp)` },
 }
+// The plain drawing as a file of its own.
+const svgOf = (id, style, size, color = 'currentColor') => icons[id].art[style].replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" color="${color}" `)
 const usage = () => { const { name, two } = icons[look.id]; return platforms[look.platform].use(name, look.style, look.size, two) }
 async function copy(button, text) {
   try { await navigator.clipboard.writeText(text) } catch {
@@ -324,7 +355,8 @@ function where() {
 addEventListener('scroll', where, { passive: true })
 
 const stage = strip($('strip'), { live: () => $('hero'), facts: true })
-function take() { $('line').textContent = usage() }
+// The markup of a drawing is too long to show, so its file name stands there.
+function take() { $('line').textContent = look.platform === 'SVG' ? `${kebab(icons[look.id].name)}-${look.style}.svg` : usage() }
 function choose(id, first) {
   look.id = id
   const { title, text, kind } = icons[id]
@@ -391,13 +423,13 @@ $('less').onclick = () => resize(-1)
 $('more').onclick = () => resize(1)
 $('find').oninput = event => { look.find = event.target.value; fill() }
 addEventListener('keydown', event => { if (event.key === '/' && !$('library').hidden && !event.target.matches('input[type=search],select')) { event.preventDefault(); $('find').focus() } })
-$('pick').append(...Object.keys(platforms).map(name => new Option(name)))
+$('pick').append(...Object.keys(platforms).map(name => new Option(PUBLISHED || name === 'SVG' ? name : `${name}, soon`, name)))
 $('pick').onchange = event => { look.platform = event.target.value; take() }
-$('take').onclick = () => copy($('take'), `${platforms[look.platform].from(icons[look.id].name)}\n\n${usage()}`)
+$('take').onclick = () => copy($('take'), `${platforms[look.platform].from(icons[look.id].name)}\n\n${usage()}`.trim())
 $('save').onclick = () => {
-  const { name, art } = icons[look.id]
+  const { name } = icons[look.id]
   const color = getComputedStyle($('hero')).color
-  const file = new Blob([art[look.style].replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${look.size}" height="${look.size}" color="${look.ink ? color : '#000'}" `)], { type: 'image/svg+xml' })
+  const file = new Blob([svgOf(look.id, look.style, look.size, look.ink ? color : '#000')], { type: 'image/svg+xml' })
   make('a', { href: URL.createObjectURL(file), download: `${kebab(name)}-${look.style}.svg` }).click()
 }
 
@@ -526,8 +558,9 @@ async function startBeat() {
   play($('beat').firstChild, states.playState[0](), { stay: true, reduced: calm.matches })
   offer()
   const run = (beat.run = {})
-  const peaks = await Promise.all(kits[beat.kit].map(peak))
+  const peaks = await Promise.all(kits[beat.kit].map(peak)).catch(() => {})
   if (beat.run !== run || !beat.on) return
+  if (!peaks) return stopBeat()
   const steps = phone.matches ? 8 : 16
   const zero = performance.now() + Math.max(...peaks) + 80
   const due = peaks.map(() => 0)
@@ -712,9 +745,11 @@ $('panel').append(...panel.map(([id, name, first, second, lit]) => {
 // ---- install, questions, credits
 
 let shownCode = 'React'
-const codeOf = name => { const p = platforms[name]; return `${p.get}\n\n${p.from('Bell')}\n${p.use('Bell', 'solid', 24)}\n\n// once, to turn sound on\n${p.on}` }
+const codeOf = name => { const p = platforms[name]; return `${PUBLISHED ? `${p.get}\n\n` : ''}${p.from('Bell')}\n${p.use('Bell', 'solid', 24)}\n\n// once, to turn sound on\n${p.on}` }
 const showCode = name => { shownCode = name; $('code').textContent = codeOf(name) }
-choices($('platforms'), Object.keys(platforms), showCode)
+$('soon').hidden = PUBLISHED
+$('ready').hidden = $('takeCode').hidden = !PUBLISHED
+choices($('platforms'), Object.keys(platforms).filter(name => name !== 'SVG'), showCode)
 press($('platforms'), 'React')
 showCode('React')
 $('takeCode').onclick = () => copy($('takeCode'), codeOf(shownCode))
