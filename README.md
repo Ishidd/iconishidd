@@ -9,10 +9,14 @@ Press the bell. It rings.
 
 [**Open the website**](https://iconishidd.vercel.app) &nbsp;·&nbsp; [All icons](https://iconishidd.vercel.app/#icons) &nbsp;·&nbsp; [Ask for an icon](https://iconishidd.vercel.app/#contribute) &nbsp;·&nbsp; [Sponsor](https://github.com/sponsors/Ishidd)
 
-<a href="https://iconishidd.vercel.app"><picture>
+<p>
+<a href="https://iconishidd.vercel.app">
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/beat-dark.svg">
   <img src="assets/readme/beat-light.svg" width="100%" alt="A board of icons. A needle runs over it, and each icon moves at the moment when the needle reaches it.">
-</picture></a>
+</picture>
+</a>
+</p>
 
 <sub>Every icon touches something at a known moment, so the icons can keep a beat. On the website you can build your own and hear it.</sub>
 
@@ -55,10 +59,14 @@ One press there, the next press back. Each way has its own motion and its own so
 
 Look through 11 groups, press an icon, drag through its motion, and take the drawing as an SVG.
 
-<a href="https://iconishidd.vercel.app/#icons"><picture>
+<p>
+<a href="https://iconishidd.vercel.app/#icons">
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/icons-dark.png">
   <img src="assets/readme/icons-light.png" width="100%" alt="The icons page of the website: groups of icons in different colors, and a large camera with its sound wave.">
-</picture></a>
+</picture>
+</a>
+</p>
 
 ## Use it
 
@@ -71,11 +79,9 @@ The packages are **not published yet**. If you find one named iconishidd before 
 
 ## Take part
 
-| | |
-|---|---|
-| **Ask** | [Type the name of an icon](https://iconishidd.vercel.app/#contribute). If it is missing, open a request, and others vote for it. |
-| **Build** | You send the drawing and its motion, we add the sound. The [guide](CONTRIBUTING.md) shows how. |
-| **Sponsor** | The icons stay free. A [donation](https://github.com/sponsors/Ishidd) helps to make more of them. |
+- **Ask.** [Type the name of an icon](https://iconishidd.vercel.app/#contribute). If it is missing, open a request, and others vote for it.
+- **Build.** You send the drawing and its motion, we add the sound. The [guide](CONTRIBUTING.md) shows how.
+- **Sponsor.** The icons stay free. A [donation](https://github.com/sponsors/Ishidd) helps to make more of them.
 
 <details>
 <summary>Run it on your computer</summary>
