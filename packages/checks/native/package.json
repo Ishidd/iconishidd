@@ -1,0 +1,25 @@
+{
+  "name": "iconishidd-native-checks",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "check": "node run.mjs",
+    "phone": "node phone.mjs"
+  },
+  "dependencies": {
+    "expo": "58.1.5",
+    "expo-asset": "58.0.21",
+    "expo-audio": "58.0.12",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-reanimated": "4.7.1",
+    "react-native-svg": "15.16.0",
+    "react-native-worklets": "0.13.3"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "pngjs": "7.0.0",
+    "typescript": "6.0.3",
+    "ws": "8.23.4"
+  }
+}

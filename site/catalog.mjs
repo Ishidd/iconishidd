@@ -18,7 +18,7 @@ const kinds = {
 // The web address of the website. It goes into the credit line, the readmes and the pages of the packages.
 export const address = 'https://iconishidd.vercel.app'
 // The platforms that can be installed. The others get no install command on the website, because somebody else could take the name.
-export const published = ['React', 'Vue', 'JavaScript']
+export const published = ['React', 'Vue', 'JavaScript', 'React Native']
 // The public repository.
 export const repo = 'https://github.com/Ishidd/iconishidd'
 // The page for donations. The website shows it as soon as it is filled in.

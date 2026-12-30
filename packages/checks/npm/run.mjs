@@ -10,6 +10,7 @@ import vuePlugin from '@vitejs/plugin-vue'
 import { chromium } from 'playwright-core'
 import { PNG } from 'pngjs'
 import { build, preview } from 'vite'
+import { compileScript, parse } from 'vue/compiler-sfc'
 import { catalog } from '../../../site/catalog.mjs'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
@@ -44,8 +45,24 @@ if (fs.existsSync('../../../lab/sources.json')) {
   ok(!leaks.length && !tags.length, `nothing about the recordings is in it ${[...leaks, ...tags]}`)
 }
 
+// npm refuses to install when a package that is already there does not fit, even when it is optional.
+const { peerDependencies } = JSON.parse(fs.readFileSync('node_modules/iconishidd/package.json', 'utf8'))
+ok(['react-native', 'react-native-svg', 'react-native-reanimated', 'react-native-worklets', 'expo-audio'].every(name => peerDependencies[name] === '*'), 'a web app next to an older React Native can install it')
+
+const paths = names.flatMap(file => file.match(/^dist\/native\/([\w-]+)\.js$/)?.[1] ?? []).filter(file => {
+  try {
+    return import.meta.resolve(`iconishidd/native/${file}`)
+  } catch {
+    return false
+  }
+})
+ok(paths.length === catalog.length && !['audio', 'motion', 'native'].some(file => paths.includes(file)), `${paths.length} paths for React Native, all of them icons`)
+
+// The examples of the readme, as somebody would copy them.
+const readme = fs.readFileSync('node_modules/iconishidd/README.md', 'utf8')
+fs.writeFileSync('readme.generated.tsx', readme.match(/^```jsx\r?\n([^]*?)^```/m)[1])
 run('npx tsc')
-ok(true, 'TypeScript accepts the apps and refuses wrong values')
+ok(true, 'TypeScript accepts the apps and the React example of the readme, and refuses wrong values')
 
 // ---- what an app downloads
 
@@ -70,6 +87,12 @@ const { createSSRApp } = await import('vue')
 const { renderToString: vueToString } = await import('vue/server-renderer')
 const { ReactPage, VuePage } = await import(pathToFileURL(path.join(here, 'server.js')))
 const drawn = { react: renderToString(createElement(ReactPage)), vue: await vueToString(createSSRApp(VuePage)) }
+const example = compileScript(parse(readme.match(/^```vue\r?\n([^]*?)^```/m)[1]).descriptor, { id: 'readme', inlineTemplate: true })
+fs.writeFileSync('readme.generated.js', example.content)
+const app = createSSRApp((await import(pathToFileURL(path.join(here, 'readme.generated.js')))).default)
+// Vue reads a name that the script does not declare from _ctx. It warns only in development, and the builds above turn that off.
+const missing = example.content.match(/_ctx\.\w+/g) ?? []
+ok((await vueToString(app)).match(/<svg/g).length === 2 && !missing.length, `vue: the example of the readme works ${missing}`)
 for (const [kind, html] of Object.entries(drawn)) ok(html.match(/<svg/g).length === 5 && html.includes('style="transform:translate('), `${kind}: a server draws the icons, also in their second state`)
 
 // ---- in the browser

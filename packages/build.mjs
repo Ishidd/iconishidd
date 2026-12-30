@@ -1,6 +1,8 @@
 // node packages/build.mjs: writes the packages from lab/ and from the src folders. Never edit what it writes.
 // Run `npm run build` before it.
 import fs from 'node:fs'
+import { DOMParser } from '@xmldom/xmldom'
+import { svgPathProperties } from 'svg-path-properties'
 import { motions } from '../lab/motions.js'
 import { states } from '../lab/states.js'
 import { address, catalog } from '../site/catalog.mjs'
@@ -50,7 +52,7 @@ const write = (file, text) => {
   fs.writeFileSync(url, `${banner}${text.trim()}\n`)
 }
 const js = value => JSON.stringify(value).replace(/"([a-zA-Z_]\w*)":/g, '$1:')
-const quote = text => `'${text.replace(/[\\']/g, '\\const lower = name')}'`
+const quote = text => `'${text.replace(/[\\']/g, '\\$&')}'`
 const lower = name => `${name[0].toLowerCase()}${name.slice(1)}Icon`
 const lines = make => icons.map(make).join('\n')
 const about = ({ title, text, two }) => `/** ${title}. ${text}${two ? ' Two states.' : ''} */`
@@ -92,6 +94,81 @@ write('core.d.ts', read('packages/npm/src/core.d.ts'))
 write('index.d.ts', `${read('packages/npm/src/dom.d.ts')}\n${lines(icon => `${about(icon)}\nexport const ${lower(icon.name)}: IconData`)}`)
 write('react.d.ts', `${read('packages/npm/src/react.d.ts')}\n${lines(icon => `${about(icon)}\nexport const ${icon.name}Icon: ${icon.two ? 'ToggleIcon' : 'Icon'}`)}`)
 write('vue.d.ts', `${read('packages/npm/src/vue.d.ts')}\n${lines(icon => `${about(icon)}\nexport const ${icon.name}Icon: ${icon.two ? 'ToggleIcon' : 'Icon'}`)}`)
+
+// ---- React Native
+
+// Parse once here. Native only needs the elements, their props and the tracks they follow.
+function drawing(svg, tracks) {
+  const root = new DOMParser().parseFromString(`<svg>${svg}</svg>`, 'image/svg+xml').documentElement
+  const defs = []
+  function element(node, inheritedDash, inMask) {
+    const tag = node.tagName
+    const props = {}
+    const part = node.getAttribute('data-part')
+    const moving = tracks[part]
+    const dash = moving?.[0].d !== undefined ? part : inheritedDash
+    const result = { tag, props }
+    for (const { name, value } of node.attributes) {
+      if (['data-part', 'style', 'pathLength'].includes(name)) continue
+      props[name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase())] = value
+    }
+    if (moving) {
+      result.part = part
+      result.origin = node.getAttribute('style')?.match(/-?[\d.]+(?=px)/g)?.map(Number) ?? [0, 0]
+    }
+    // A dash can be inherited from a group. Its units depend on the individual path.
+    if (dash && node.hasAttribute('pathLength')) {
+      const length = tag === 'circle' ? 2 * Math.PI * props.r : new svgPathProperties(props.d).getTotalLength()
+      result.dash = dash
+      result.unit = round(length / Number(node.getAttribute('pathLength')))
+      props.strokeDasharray = [result.unit, result.unit * 2]
+    }
+    if (node.children.length) result.children = Array.from(node.children, child => element(child, dash, inMask || tag === 'mask')).filter(Boolean)
+    // Android composites a shape's fill and stroke separately. Fade their combined image.
+    if (props.opacity && props.fill && props.stroke === props.fill) {
+      const opacity = props.opacity
+      delete props.opacity
+      return { tag: 'g', props: { opacity }, children: [result] }
+    }
+    // react-native-svg MaskView.saveDefinition() does not recurse into nested masks or clips.
+    if (inMask && (tag === 'clipPath' || tag === 'mask')) {
+      defs.push(result)
+      return null
+    }
+    return result
+  }
+  const body = Array.from(root.children, child => element(child, undefined, false)).filter(Boolean)
+  return [...defs, ...body]
+}
+
+function nativeMotions(motions) {
+  return JSON.stringify(motions, (key, value) => {
+    if (key !== 'e' || value === 'linear' || value === 'step-end') return value
+    if (!value.startsWith('cubic-bezier(')) throw new Error(`Unknown easing: ${value}`)
+    return value.slice(13, -1).split(',').map(Number)
+  })
+}
+
+for (const file of ['native.js', 'native.d.ts', 'motion.js', 'audio.js']) write(`native/${file}`, read(`packages/npm/src/${file}`))
+for (const icon of icons) {
+  const art = Object.fromEntries(Object.entries(icon.art).map(([style, svg]) => [style, drawing(svg, icon.motions[0].tracks)]))
+  const sounds = icon.sounds.map((bytes, index) => {
+    const file = `native/sounds/${icon.file}${index ? '-back' : ''}.mp3`
+    const url = new URL(`dist/${file}`, npm)
+    fs.mkdirSync(new URL('.', url), { recursive: true })
+    fs.writeFileSync(url, bytes)
+    return `() => require('./sounds/${file.split('/').at(-1)}')`
+  })
+  write(`native/${icon.file}.js`, `import { create } from './native.js'
+export const ${icon.name}Icon = create('${icon.name}Icon', {
+  art: ${js(art)},
+  motions: ${nativeMotions(icon.motions)},
+  sounds: [${sounds.join(', ')}],
+})`)
+  write(`native/${icon.file}.d.ts`, `import type { Icon, ToggleIcon } from './native.js'
+${about(icon)}
+export const ${icon.name}Icon: ${icon.two ? 'ToggleIcon' : 'Icon'}`)
+}
 
 for (const file of ['LICENSE', 'LICENSE-ICONS']) fs.writeFileSync(new URL(file, npm), read(file))
 // The font belongs to the website and is not in the package.

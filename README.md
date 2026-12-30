@@ -95,11 +95,11 @@ sound.on() // sound is off until you turn it on
 <button><BellIcon variant="solid" size={24} /> Notifications</button>
 ```
 
-The [readme of the package](packages/npm/README.md) shows Vue, plain JavaScript and icons with two states.
+The [readme of the package](packages/npm/README.md) shows React Native, Vue, plain JavaScript and icons with two states.
 
 | | Today | Planned |
 |---|---|---|
-| Motion and sound | [React, Vue, plain JavaScript](https://www.npmjs.com/package/iconishidd) | React Native, Flutter, Jetpack Compose |
+| Motion and sound | [React, React Native, Vue, plain JavaScript](https://www.npmjs.com/package/iconishidd) | Flutter, Jetpack Compose |
 | Drawings as SVG, three styles | [on the website](https://iconishidd.vercel.app/#icons) | |
 
 There is no package for the planned ones yet. If you find one named iconishidd, it is not ours.

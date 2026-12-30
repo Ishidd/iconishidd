@@ -1,8 +1,8 @@
 {
   "name": "iconishidd",
-  "version": "0.1.0",
-  "description": "264 animated icons with sound in three styles, for React, Vue and plain JavaScript. They play when they are pressed.",
-  "keywords": ["icons", "animated icons", "sound", "svg", "react", "vue", "solar", "microinteractions"],
+  "version": "0.2.0",
+  "description": "264 animated icons with sound in three styles, for React, React Native, Vue and plain JavaScript. They play when they are pressed.",
+  "keywords": ["icons", "animated icons", "sound", "svg", "react", "react-native", "vue", "solar", "microinteractions"],
   "homepage": "https://iconishidd.vercel.app",
   "repository": { "type": "git", "url": "git+https://github.com/Ishidd/iconishidd.git", "directory": "packages/npm" },
   "bugs": "https://github.com/Ishidd/iconishidd/issues",
@@ -14,11 +14,32 @@
     ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
     "./react": { "types": "./dist/react.d.ts", "default": "./dist/react.js" },
     "./vue": { "types": "./dist/vue.d.ts", "default": "./dist/vue.js" },
+    "./native": { "types": "./dist/native/native.d.ts", "default": "./dist/native/native.js" },
+    "./native/*": { "types": "./dist/native/*.d.ts", "default": "./dist/native/*.js" },
+    "./native/audio": null,
+    "./native/motion": null,
+    "./native/native": null,
     "./package.json": "./package.json"
   },
   "types": "./dist/index.d.ts",
   "files": ["dist", "LICENSE-ICONS", "LICENSE-THIRD-PARTY"],
   "scripts": { "prepack": "node ../build.mjs" },
-  "peerDependencies": { "react": ">=18", "vue": ">=3.5" },
-  "peerDependenciesMeta": { "react": { "optional": true }, "vue": { "optional": true } }
+  "peerDependencies": {
+    "react": ">=18",
+    "vue": ">=3.5",
+    "react-native": "*",
+    "react-native-svg": "*",
+    "react-native-reanimated": "*",
+    "react-native-worklets": "*",
+    "expo-audio": "*"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true },
+    "vue": { "optional": true },
+    "react-native": { "optional": true },
+    "react-native-svg": { "optional": true },
+    "react-native-reanimated": { "optional": true },
+    "react-native-worklets": { "optional": true },
+    "expo-audio": { "optional": true }
+  }
 }

@@ -7,3 +7,4 @@ packages/npm/dist/
 packages/npm/LICENSE*
 packages/checks/npm/node_modules/
 packages/checks/npm/dist/
+packages/checks/*/*.generated.*

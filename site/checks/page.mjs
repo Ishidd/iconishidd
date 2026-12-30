@@ -115,7 +115,7 @@ await Promise.all([
     const lines = {}
     for (const name of ['React', 'Vue', 'JavaScript', 'React Native', 'Flutter', 'Jetpack Compose']) { await p.selectOption('#pick', name); lines[name] = await p.innerText('#line') }
     const install = await p.evaluate(() => [...document.querySelectorAll('#platforms button')].map(button => { button.click(); const soon = !document.getElementById('soon').hidden; return [button.textContent.trim(), document.getElementById('code').textContent.startsWith('npm i iconishidd\n'), soon, document.getElementById('takeCode').hidden] }))
-    say('an install command only for what can be installed', install.length === 6 && install.every(([name, command, soon, hidden]) => { const ready = ['React', 'Vue', 'JavaScript'].includes(name); return command === ready && soon === !ready && hidden === !ready }), JSON.stringify(install))
+    say('an install command only for what can be installed', install.length === 6 && install.every(([name, command, soon, hidden]) => { const ready = ['React', 'Vue', 'JavaScript', 'React Native'].includes(name); return command === ready && soon === !ready && hidden === !ready }), JSON.stringify(install))
     say('code for six platforms', new Set(Object.values(lines)).size >= 5)
     for (const theme of ['light', 'dark']) {
       await p.evaluate(t => { document.documentElement.dataset.theme = t }, theme)
